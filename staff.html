@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#141210">
+<meta name="referrer" content="no-referrer">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Service · Die Bühne</title>
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="apple-touch-icon" href="./icons/icon-192.png">
+<link rel="stylesheet" href="./style.css">
+</head>
+<body data-page="staff">
+<header class="mast"><a href="./" class="brand"><b aria-hidden="true">B</b><span>DIE BÜHNE<small>EVENT & MUSIK BAR</small></span></a>
+</header>
+<main><h1>Service</h1><p id="alert" role="status"></p>
+<form class="panel" id="login">
+<label>E-Mail <input name="email" type="email" autocomplete="username" required>
+</label>
+<label>Passwort <input name="password" type="password" autocomplete="current-password" required>
+</label><button class="primary">Anmelden</button>
+</form>
+<section id="secure" hidden><div class="panel"><div class="actions"><button id="sound">Ton aktivieren</button><button id="push-enable">Hintergrundmeldungen aktivieren</button><button id="push-test">Testmeldung senden</button><button id="push-disable">Hintergrundmeldungen deaktivieren</button><button id="logout">Abmelden</button></div><p id="connection" role="status"></p><p id="push-state" role="status"></p></div>
+<section class="panel"><h2>Aktive Anfragen</h2><div id="active"></div>
+</section>
+<section class="panel"><h2>Letzte abgeschlossene Anfragen</h2><div id="closed"></div>
+</section>
+</section>
+</main>
+<script type="module" src="./staff.js">
+</script>
+</body>
+</html>
