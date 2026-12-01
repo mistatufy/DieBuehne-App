@@ -1,0 +1,4 @@
+project_id = "die-buehne-app"
+
+[functions.notify]
+verify_jwt = false

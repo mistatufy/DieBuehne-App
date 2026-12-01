@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#141210">
+<meta name="referrer" content="no-referrer">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Willkommen · Die Bühne</title>
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="apple-touch-icon" href="./icons/icon-192.png">
+<link rel="stylesheet" href="./style.css">
+</head>
+<body data-page="guest">
+<header class="mast"><a href="./" class="brand"><b aria-hidden="true">B</b><span>DIE BÜHNE<small>EVENT & MUSIK BAR</small></span></a>
+</header>
+<main id="main">
+<section id="home"><div class="hero"><p class="eyebrow">ZWIESEL · EVENT & MUSIK BAR</p><h1 data-i="welcome">Willkommen<br>in der Bühne.</h1><p id="venue-hours"></p><div class="actions"><a class="button primary" href="#service" data-i="call">Service rufen</a><a class="button" href="#menu" data-i="menu">Speisekarte</a></div></div>
+<div class="home-grid">
+<article class="panel"><h2 data-i="offer">Tagesangebot</h2><div id="offer"></div>
+</article>
+<article class="panel" id="events"><h2 data-i="events">Veranstaltungen</h2><p id="venue-events"></p>
+</article>
+<article class="panel" id="news-panel" hidden><h2 data-i="news">Neuigkeiten</h2><p id="venue-news"></p><p id="venue-promotion"></p>
+</article></div>
+</section>
+<section class="panel" id="menu"><h2 data-i="menu">Speisekarte</h2><div class="filters">
+<label><span data-i="search">Suchen</span><input id="search" type="search">
+</label>
+<label><span data-i="category">Kategorie</span><select id="category"></select>
+</label></div><div id="items" class="menu-grid"></div><h3 data-i="upcoming">Weitere Tagesangebote</h3><div id="future-offers"></div>
+</section>
+<section class="panel" id="service"><h2 data-i="tableService">Service am Tisch</h2><p id="table-state" role="status"></p>
+<form id="request-form" hidden><div class="actions"><button type="button" class="primary" id="call-now" data-i="call">Service rufen</button><button type="button" id="bill" data-i="bill">Rechnung bitte</button></div><div class="filters">
+<label><span data-i="payment">Zahlungsart</span><select name="payment"></select>
+</label>
+<label><span data-i="split">Rechnung</span><select name="split"></select>
+</label></div>
+<label><span data-i="requestType">Anliegen</span><select name="kind"></select>
+</label>
+<label><span data-i="note">Nachricht (optional)</span><textarea name="note" maxlength="240" rows="2"></textarea>
+</label><div class="actions"><button data-i="send">Anfrage senden</button></div>
+</form><p id="request-status" role="status"></p><button id="cancel" type="button" data-i="cancel" hidden>Anfrage zurückziehen</button>
+</section>
+<p id="alert" role="status"></p>
+</main>
+<footer><a href="./impressum.html">Impressum</a><a href="./datenschutz.html">Datenschutz</a>
+<label><span class="sr">Sprache / Language</span><select id="locale"><option value="de">Deutsch</option><option value="en">English</option><option value="hu">Magyar</option><option value="cs">Čeština</option></select>
+</label>
+</footer>
+<nav aria-label="Navigation"><a href="#home" data-i="home">Home</a><a href="#menu" data-i="menu">Speisekarte</a><a class="nav-service" href="#service" data-i="serviceShort">Service</a><a href="#events" data-i="events">Veranstaltungen</a>
+</nav>
+<script type="module" src="./guest.js">
+</script>
+</body>
+</html>
