@@ -90,31 +90,26 @@ async function open(){
    try{await load();}catch{content.textContent='Einträge konnten nicht geladen werden.';}
  }
 }
-let qrLoader;
-function loadQrLibrary(){
- if(window.QRCode?.toCanvas) return Promise.resolve(window.QRCode);
- qrLoader ||= new Promise((resolve,reject)=>{
-   const script=el('script');
-   script.src='https://cdn.jsdelivr.net/npm/qrcode@1.5.4/build/qrcode.min.js';
-   script.onload=()=>window.QRCode?.toCanvas?resolve(window.QRCode):reject(new Error('QR library'));
-   script.onerror=()=>reject(new Error('QR library'));
-   document.head.append(script);
- }).catch(error=>{qrLoader=null;throw error;});
- return qrLoader;
-}
 $('#qr').onsubmit=async event=>{
  event.preventDefault();
  const form=event.currentTarget, button=$('button',form);
  button.disabled=true;
  try {
-   const qr=await loadQrLibrary();
+   const {default:qr}=await import('https://cdn.jsdelivr.net/npm/qr-creator@1.0.0/dist/qr-creator.es6.min.js');
    const table=Number(form.elements.table.value);
    const code=await result(db.rpc('table_codes',{p_table:table}));
    const link=new URL('./',location.href);
    link.searchParams.set('table',table);
    link.hash='code='+code;
    const canvas=el('canvas');
-   await qr.toCanvas(canvas,link.href,{width:320,errorCorrectionLevel:'M'});
+   const symbol=el('canvas');
+   qr.render({text:link.href, size:288, radius:0, ecLevel:'M', fill:'#000', background:'#fff'},symbol);
+   canvas.width=symbol.width+64;
+   canvas.height=symbol.height+64;
+   const context=canvas.getContext('2d');
+   context.fillStyle='#fff';
+   context.fillRect(0,0,canvas.width,canvas.height);
+   context.drawImage(symbol,32,32);
    const save=el('a','PNG herunterladen','button');
    save.download='die-buehne-tisch-'+table+'.png';save.href=canvas.toDataURL();
    const print=el('button','Drucken');
