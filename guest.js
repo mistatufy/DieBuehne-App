@@ -1,3 +1,4 @@
+import {guestOrders} from './table-orders.js';
 import {settings} from './config.js';
 import { $, db, el, result, watch, alertText, image, kinds, activeStatuses } from './shared.js';
 
@@ -9,6 +10,7 @@ function readQr() {
  return {table:url.searchParams.get('table'),code};
 }
 const initialQr = readQr();
+const orders = guestOrders();
 const locales = ['de','en','hu','cs'];
 let locale = 'de';
 try { locale = localStorage.getItem('buehne-language') || 'de'; } catch {}
@@ -71,6 +73,7 @@ function renderMenu() {
    card.append(el('h3',item.name),el('p',money(item.price_cents),'price'),el('p',item.description));
    for (const key of ['allergens','additives','options']) if (item[key]) card.append(el('p',t(key) + ' · ' + item[key]));
    if (!item.available) card.append(el('p',t('unavailable')));
+   else if (session && Date.parse(session.expires_at)>Date.now()) card.append(orders.button(item));
    return card;
  });
  $('#items').replaceChildren(...(cards.length ? cards : [el('p',t(onlineData?'noItems':'dataOffline'))]));
@@ -131,7 +134,11 @@ async function refreshRequest() {
    ]);
    if (generation !== refreshGeneration) return;
    request = rows[0] || null;
+   const previousTable = session?.table_no;
    session = tableSession;
+   const table = session && Date.parse(session.expires_at)>Date.now() ? session.table_no : null;
+   if (previousTable !== table || table && !document.querySelector('#items button')) renderMenu();
+   orders.setTable(table);
    renderService();
  } catch { if (generation === refreshGeneration) alertText(t('network')); }
 }
@@ -153,7 +160,7 @@ async function startSession(qr) {
    }
    if (!auth) return;
    if (code && table) {
-     try { session = await result(db.rpc('join_table',{p_table:Number(table),p_code:code})); }
+     try { await result(db.rpc('join_table',{p_table:Number(table),p_code:code})); }
      catch { qrError='invalid'; }
    }
    await refreshRequest();
