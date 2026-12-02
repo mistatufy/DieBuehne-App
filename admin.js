@@ -1,14 +1,12 @@
+import { hallOfFameEditor } from './hall-of-fame.js';
 import { eventEditor } from './events-admin.js';
 import { reservationEditor } from './reservations-admin.js';
-import { $, db, el, result, protectedPage, alertText, image } from './shared.js';
-const menuPhotosBucket = 'buehne-menu-images';
-const photoExtensions = new Map([['image/jpeg','jpg'],['image/png','png'],['image/webp','webp']]);
-const photoLimit = 5 * 1024 * 1024;
+import { $, db, el, result, protectedPage, alertText } from './shared.js';
 const definitions = [
  {table:'venue_content', key:'id', title:'Öffnungszeiten, Meldungen und Rechtstexte',fields:[
  ['hours','Öffnungszeiten (Text)'],['hours_week','Wochenplan (JSON, siehe README)','json'],['news','Neuigkeiten'],['promotion','Aktion'],['events_text','Veranstaltungen (Text)'],['imprint','Impressum','long'],['privacy','Datenschutzhinweise','long']]},
  {table:'menu_items', key:'id', title:'Speise- und Getränkekarte',fields:[
- ['name','Name','required'],['category','Kategorie','required'],['price_cents','Preis in Euro','money'],['description','Beschreibung','long'],['allergens','Allergene'],['additives','Zusatzstoffe'],['options','Extras'],['image_url','Foto auswählen (JPG, PNG, WebP · bis 5 MB)','photo'],['available','Verfügbar','bool']]},
+ ['name','Name','required'],['category','Kategorie','required'],['price_cents','Preis in Euro','money'],['description','Beschreibung','long'],['allergens','Allergene'],['additives','Zusatzstoffe'],['options','Extras'],['image_url','Foto-URL (HTTPS)','url'],['available','Verfügbar','bool']]},
  {table:'daily_offers', key:'offer_date', title:'Tagesangebote',fields:[
  ['offer_date','Datum','date'],['name','Name','required'],['price_cents','Preis in Euro','money'],['side','Beilage'],['description','Beschreibung','long'],['drink','Getränk'],['image_url','Foto-URL (HTTPS)','url'],['starts','Von','time'],['ends','Bis','time']]}
 ];
@@ -20,16 +18,12 @@ function editor(config, record, reload) {
    const wrapper=el('label',label);
    const input=el(type==='long'||type==='json'?'textarea':'input');
    input.name=key;
-   if(input.tagName==='INPUT') input.type={bool:'checkbox',money:'number',time:'time',date:'date',url:'url',photo:'file'}[type]||'text';
+   if(input.tagName==='INPUT') input.type={bool:'checkbox',money:'number',time:'time',date:'date',url:'url'}[type]||'text';
    if(type==='money'){input.min='0';input.max='10000';input.step='.01';}
    input.required=['money','date','time','required','json'].includes(type);
    if(record && config.key===key) input.readOnly=true;
    const value=record?.[key]??defaults[key]??'';
-   if(type==='photo'){
-     input.accept=[...photoExtensions.keys()].join(',');
-     image(value,wrapper);
-   }
-   else if(type==='bool') input.checked=value;
+   if(type==='bool') input.checked=value;
    else input.value=type==='money'?(value/100).toFixed(2):type==='json'?JSON.stringify(value):type==='time'?value.slice(0,5):value;
    wrapper.append(input);
    form.append(wrapper);
@@ -39,17 +33,8 @@ function editor(config, record, reload) {
  form.onsubmit=async event=>{
    event.preventDefault();
    save.disabled=true;
-   const photo=form.elements.namedItem('image_url');
-   const file=photo?.files?.[0];
-   let uploadedPath;
-   let saved=false;
    try {
-     const extension=photoExtensions.get(file?.type);
-     if(file && (!extension || file.size===0 || file.size>photoLimit)){
-       alertText('Bitte wähle ein JPG-, PNG- oder WebP-Bild bis 5 MB.');
-       return;
-     }
-     const row=Object.fromEntries(config.fields.filter(([,,type])=>type!=='photo').map(([key,,type])=>{
+     const row=Object.fromEntries(config.fields.map(([key,,type])=>{
        const input=form.elements[key];
        let value=input.value.trim();
        if(type==='bool') value=input.checked;
@@ -64,23 +49,12 @@ function editor(config, record, reload) {
        if(type==='url') { if(value && new URL(value).protocol!=='https:') throw new Error(); value ||= null; }
        return [key,value];
      }));
-     if(file){
-       const storage=db.storage.from(menuPhotosBucket);
-       const path=crypto.randomUUID()+'.'+extension;
-       await result(storage.upload(path,file,{contentType:file.type}));
-       uploadedPath=path;
-       row.image_url=storage.getPublicUrl(path).data.publicUrl;
-     }
      if(config.table==='venue_content') row.id=1;
      const operation=record?db.from(config.table).update(row).eq(config.key,record[config.key]):db.from(config.table).insert(row);
      await result(operation.select(config.key).single());
-     saved=true;
      alertText('Gespeichert.');
      await reload();
-   }catch{
-     if(uploadedPath && !saved) await db.storage.from(menuPhotosBucket).remove([uploadedPath]).catch(()=>{});
-     alertText(saved?'Gespeichert. Die Liste konnte nicht aktualisiert werden.':'Speichern fehlgeschlagen. Eingaben und Verbindung prüfen.');
-   }
+   }catch{alertText('Speichern fehlgeschlagen. Eingaben und Verbindung prüfen.');}
    finally{save.disabled=false;}
  };
  if(record && config.table!=='venue_content'){
@@ -99,7 +73,7 @@ function editor(config, record, reload) {
 }
 async function open(){
  const root=$('#editors');
- root.replaceChildren(reservationEditor(),eventEditor());
+ root.replaceChildren(reservationEditor(),eventEditor(),hallOfFameEditor());
  for(const config of definitions){
    const section=el('section','','panel');
    const title=el('h2',config.title);
