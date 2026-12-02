@@ -1,4 +1,4 @@
-import {guestOrders} from './table-orders.js?v=deckel-2';
+import {guestOrders} from './table-orders.js?v=zahlungsarten-1';
 import {settings} from './config.js';
 import { $, db, el, result, watch, alertText, image, kinds, activeStatuses } from './shared.js';
 
