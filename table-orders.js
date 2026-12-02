@@ -29,49 +29,9 @@ export function guestOrders(){
  const status=el('p');
  status.setAttribute('role','status');
  const cartView=el('div');
- const scanMessage='Bitte scanne den QR-Code am Tisch.';
- const bill=$('#deckel-content') || el('div',scanMessage);
- if(!bill.isConnected){
-   const deckel=el('section','','panel');
-   deckel.append(el('h2','Mein Deckel'),bill);
-   $('#service').after(deckel);
- }
- const payment=el('details','','card');
- payment.hidden=true;
- const paymentStatus=el('p');
- paymentStatus.setAttribute('role','status');
- const cash=action('Bar / Cash',async()=>{
-   if(!table || cash.disabled) return;
-   const checkoutTable=table;
-   cash.disabled=true;
-   try{
-     await result(db.rpc('request_cash_checkout'));
-     if(table===checkoutTable) paymentStatus.textContent='Barzahlung angefragt. Der Service kommt zu deinem Tisch.';
-   }catch(error){
-     if(table!==checkoutTable) return;
-     paymentStatus.textContent={
-       PENDING_ORDERS:'Bitte warte, bis deine Bestellungen bearbeitet wurden.',
-       EMPTY_BILL:'Es gibt noch keine bestätigten Bestellungen.',
-       TABLE_ACTIVE:'Der Service bearbeitet bereits eine Anfrage an diesem Tisch.',
-       COOLDOWN:'Bitte warte kurz und versuche es erneut.'
-     }[error.message] || 'Die Zahlung konnte nicht angefragt werden. Bitte versuche es erneut.';
-     cash.disabled=false;
-   }
- });
- const unavailable=el('button');
- unavailable.type='button';
- unavailable.disabled=true;
- unavailable.append(el('s','Deckel'),document.createTextNode(' · Nicht möglich'));
- payment.append(el('summary','Zahlen'),cash,unavailable,paymentStatus);
- bill.before(payment);
- const menuLink=el('a','Speisekarte öffnen','button');
- menuLink.href='#menu';
- const cartLink=el('a','Zum Warenkorb','button');
- cartLink.href='#table-orders';
- cartLink.hidden=true;
- $('#items').before(cartLink);
- panel.append(el('h2','Bestellen'),menuLink,cartView,status);
- $('#service').append(panel);
+ const bill=el('div');
+ panel.append(el('h2','Bestellen'),cartView,status,bill);
+ $('#menu').prepend(panel);
  const cart=new Map();
  let table, requestId, busy=false, revision=0;
 
@@ -92,15 +52,7 @@ export function guestOrders(){
    }
    const send=action('Bestellung senden',submit);
    send.disabled=busy || !cart.size;
-   const items=[...cart.values()];
-   const quantity=items.reduce((sum,item)=>sum+item.quantity,0);
-   cartLink.textContent='Warenkorb ('+quantity+')';
-   cartView.replaceChildren(el('h3','Warenkorb'));
-   if(!quantity){
-     cartView.append(el('p','Dein Warenkorb ist leer.'));
-     return;
-   }
-   cartView.append(lines,el('p','Summe '+money(items.reduce((sum,item)=>sum+item.quantity*item.price_cents,0)),'price'),send);
+   cartView.replaceChildren(el('h3','Warenkorb'),lines,el('p','Summe '+money([...cart.values()].reduce((sum,item)=>sum+item.quantity*item.price_cents,0))),send);
  }
 
  async function submit(){
@@ -121,7 +73,7 @@ export function guestOrders(){
      if(table!==orderingTable) return;
      status.textContent=error.message==='MENU_CHANGED'
        ? 'Die Karte hat sich geändert. Bitte lade die Seite neu und wähle erneut.'
-       : error.message==='PAYMENT_PENDING' ? 'Die Barzahlung läuft bereits.' : 'Bestellung konnte nicht bestätigt werden. Bitte erneut versuchen.';
+       : 'Bestellung konnte nicht bestätigt werden. Bitte erneut versuchen.';
    }finally{
      busy=false;
      renderCart();
@@ -135,8 +87,7 @@ export function guestOrders(){
      const rows=await result(db.from('table_orders').select(fields).eq('table_no',table).in('status',openStatuses).order('created_at'));
      if(current!==revision) return;
      const accepted=rows.filter(row=>row.status==='accepted');
-     bill.replaceChildren(el('p','Tisch '+table),el('p','Bestätigte Summe '+money(total(accepted)),'price'),el('h3','Bestellungen'));
-     bill.append(...(rows.length ? rows.map(orderCard) : [el('p','Noch keine Bestellungen.')]));
+     bill.replaceChildren(el('h3','Gemeinsame Rechnung · Tisch '+table),el('p','Bestätigte Summe '+money(total(accepted)),'price'),...rows.map(orderCard));
    }catch{
      if(current===revision) bill.replaceChildren(el('p','Rechnung konnte nicht geladen werden.'));
    }
@@ -148,20 +99,15 @@ export function guestOrders(){
        table=next;
        cart.clear();
        requestId=null;
-       bill.textContent=table?'':scanMessage;
-       payment.hidden=!table;
-       payment.open=false;
-       cash.disabled=false;
-       paymentStatus.textContent='';
+       bill.replaceChildren();
        status.textContent='';
        panel.hidden=!table;
-       cartLink.hidden=!table;
        renderCart();
      }
      return refresh();
    },
    button(item){
-     return action('In den Warenkorb',()=>{
+     return action('Zum Warenkorb',()=>{
        if(busy || !table) return;
        const previous=cart.get(item.id);
        if(previous?.quantity>=20 || (!previous && cart.size>=30)){
@@ -182,13 +128,13 @@ export function staffOrders(){
  const status=el('p');
  status.setAttribute('role','status');
  const list=el('div');
- panel.append(el('h2','Offene Tische'),status,list);
- const expandedTables=new Set();
+ panel.append(el('h2','Tischbestellungen'),status,list);
  $('#secure').prepend(panel);
  let stopped=false, busy=false, revision=0;
 
  async function update(button,table,id,state){
    if(busy || stopped) return;
+   if(state==='close' && !confirm('Rechnung für Tisch '+table+' abschließen?')) return;
    busy=true;
    button.disabled=true;
    try{
@@ -208,26 +154,11 @@ export function staffOrders(){
    try{
      const rows=await result(db.from('table_orders').select(fields).in('status',openStatuses).order('created_at'));
      if(stopped || busy || current!==revision) return;
-     const tables=new Map();
-     for(const row of rows){
-       if(!tables.has(row.table_no)) tables.set(row.table_no,[]);
-       tables.get(row.table_no).push(row);
-     }
-     for(const table of expandedTables){
-       if(!tables.has(table)) expandedTables.delete(table);
-     }
+     const tables=Map.groupBy(rows,row=>row.table_no);
      list.replaceChildren(...[...tables].sort(([a],[b])=>a-b).map(([table,orders])=>{
-       const group=el('details','','card');
-       group.open=expandedTables.has(table);
-       group.ontoggle=()=>{
-         if(!group.isConnected) return;
-         if(group.open) expandedTables.add(table);
-         else expandedTables.delete(table);
-       };
+       const group=el('section','','panel');
        const accepted=orders.filter(row=>row.status==='accepted');
-       const pending=orders.length-accepted.length;
-       const summary='Tisch '+table+(pending===1?' · 1 neue Bestellung':pending?' · '+pending+' neue Bestellungen':'');
-       group.append(el('summary',summary),el('p','Bestätigte Summe '+money(total(accepted)),'price'));
+       group.append(el('h3','Tisch '+table),el('p','Bestätigte Summe '+money(total(accepted)),'price'));
        for(const row of orders){
          const card=orderCard(row);
          if(row.status==='pending'){
@@ -237,9 +168,12 @@ export function staffOrders(){
          }
          group.append(card);
        }
+       if(accepted.length && accepted.length===orders.length){
+         group.append(action('Rechnung abschließen',event=>update(event.currentTarget,table,null,'close')));
+       }
        return group;
      }));
-     if(!tables.size) list.append(el('p','Keine offenen Tische.'));
+     if(!tables.size) list.append(el('p','Keine offenen Bestellungen.'));
    }catch{
      if(!stopped && current===revision) list.replaceChildren(el('p','Bestellungen konnten nicht geladen werden.'));
    }

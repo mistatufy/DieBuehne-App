@@ -1,4 +1,4 @@
-import {staffOrders} from './table-orders.js?v=zahlen-1';
+import {staffOrders} from './table-orders.js';
 let stopOrders;
 import {settings} from './config.js';
 import { $, db, el, result, watch, sw, alertText, protectedPage, activeStatuses, labels } from './shared.js';
@@ -25,14 +25,12 @@ function render() {
      const card=el('article','','card');
      const started=new Date(row.created_at);
      const age=Math.max(0,Math.floor(((row.closed_at?Date.parse(row.closed_at):Date.now())-started)/60000));
-     card.append(el('h3','Tisch '+row.table_no+' · '+(row.cash_checkout?'Barzahlung':labels[row.kind])),el('p',labels[row.status]+' · '+age+' Min.'));
+     card.append(el('h3','Tisch '+row.table_no+' · '+labels[row.kind]),el('p',labels[row.status]+' · '+age+' Min.'));
      if (row.note) card.append(el('p',row.note));
      const action = row.status==='sent'||row.status==='seen' ? 'accept' : row.status==='accepted'&&row.accepted_by===account.id ? 'close' : '';
      if (action) {
-       const button=el('button',action==='accept'?'Annehmen':row.cash_checkout?'Bezahlt':'Abschließen','primary');
-       button.onclick=async()=>{
-         if(row.cash_checkout && action==='close' && !confirm('Barzahlung für Tisch '+row.table_no+' bestätigen?')) return;
-         button.disabled=true;try{
+       const button=el('button',action==='accept'?'Annehmen':'Abschließen','primary');
+       button.onclick=async()=>{button.disabled=true;try{
          await result(db.rpc('change_request',{p_id:row.id,p_action:action}));
          alertText('');
        }catch{alertText('Anfrage wurde bereits bearbeitet oder die Verbindung ist unterbrochen.');}
