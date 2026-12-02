@@ -1,4 +1,4 @@
-import {guestOrders} from './table-orders.js?v=guest-views-2';
+import {guestOrders} from './table-orders.js';
 import {settings} from './config.js';
 import { $, db, el, result, watch, alertText, image, kinds, activeStatuses } from './shared.js';
 
@@ -6,7 +6,7 @@ function readQr() {
  const url = new URL(location.href);
  const code = new URLSearchParams(url.hash.slice(1)).get('code');
  if (code === null) return null;
- history.replaceState(null,'',url.pathname + url.search + '#home');
+ history.replaceState(null,'',url.pathname + url.search + '#service');
  return {table:url.searchParams.get('table'),code};
 }
 const initialQr = readQr();
@@ -148,6 +148,7 @@ async function startSession(qr) {
  const {table,code}=qr || {};
  if (qr) {
    qrError='';
+   $('#service').scrollIntoView();
  }
  try {
    let auth = (await result(db.auth.getSession())).session;
