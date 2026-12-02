@@ -51,5 +51,9 @@
   "cash": "Cash",
   "cardPayment": "Card",
   "together": "Pay together",
-  "separate": "Pay separately"
+  "separate": "Pay separately",
+  "gallery": "Gallery",
+  "galleryStage": "Stage & seating area",
+  "galleryGames": "Pool & darts",
+  "galleryBar": "Bar & stage"
 }

@@ -51,5 +51,9 @@
   "cash": "Barzahlung",
   "cardPayment": "Kartenzahlung",
   "together": "Gemeinsam bezahlen",
-  "separate": "Getrennt bezahlen"
+  "separate": "Getrennt bezahlen",
+  "gallery": "Galerie",
+  "galleryStage": "Bühne & Gastraum",
+  "galleryGames": "Billard & Dart",
+  "galleryBar": "Bar & Bühne"
 }

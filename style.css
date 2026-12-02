@@ -243,3 +243,41 @@ nav a {
     color:black;
   }
 }
+
+.venue-preview {
+  display: block;
+  position: relative;
+  margin-top: .9rem;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: .85rem;
+}
+.venue-preview img {
+  display: block;
+  width: 100%;
+  height: clamp(10rem, 27vw, 21rem);
+  object-fit: cover;
+}
+.venue-preview span {
+  position: absolute;
+  inset: auto auto .85rem .85rem;
+  padding: .6rem .9rem;
+  background: var(--gold);
+  color: #1b120a;
+  border-radius: .45rem;
+  font-weight: 750;
+}
+.venue-gallery {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  gap: 1rem;
+}
+.venue-gallery figure { margin: 0; }
+.venue-gallery a { display: block; border-radius: .55rem; }
+.venue-gallery img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: .55rem;
+}
+.venue-gallery figcaption { margin-top: .45rem; }

@@ -16,6 +16,10 @@
 </header>
 <main id="main">
 <section id="home"><div class="hero"><p class="eyebrow">ZWIESEL · EVENT & MUSIK BAR</p><h1 data-i="welcome">Willkommen<br>in der Bühne.</h1><p id="venue-hours"></p><div class="actions"><a class="button primary" href="#service" data-i="call">Service rufen</a><a class="button" href="#menu" data-i="menu">Speisekarte</a></div></div>
+<a class="venue-preview" href="#galerie">
+  <img src="./galerie/buehne.png" width="1671" height="941" alt="">
+  <span data-i="gallery">Galerie</span>
+</a>
 <div class="home-grid">
 <article class="panel"><h2 data-i="offer">Tagesangebot</h2><div id="offer"></div>
 </article>
@@ -41,6 +45,23 @@
 <label><span data-i="note">Nachricht (optional)</span><textarea name="note" maxlength="240" rows="2"></textarea>
 </label><div class="actions"><button data-i="send">Anfrage senden</button></div>
 </form><p id="request-status" role="status"></p><button id="cancel" type="button" data-i="cancel" hidden>Anfrage zurückziehen</button>
+</section>
+<section id="galerie" class="panel" aria-labelledby="gallery-title">
+  <h2 id="gallery-title" data-i="gallery">Galerie</h2>
+  <div class="venue-gallery">
+    <figure>
+      <a href="./galerie/buehne.png" aria-labelledby="gallery-stage"><img src="./galerie/buehne.png" width="1671" height="941" loading="lazy" decoding="async" alt=""></a>
+      <figcaption id="gallery-stage" data-i="galleryStage">Bühne & Gastraum</figcaption>
+    </figure>
+    <figure>
+      <a href="./galerie/billard.png" aria-labelledby="gallery-games"><img src="./galerie/billard.png" width="1672" height="941" loading="lazy" decoding="async" alt=""></a>
+      <figcaption id="gallery-games" data-i="galleryGames">Billard & Dart</figcaption>
+    </figure>
+    <figure>
+      <a href="./galerie/bar.png" aria-labelledby="gallery-bar"><img src="./galerie/bar.png" width="1671" height="941" loading="lazy" decoding="async" alt=""></a>
+      <figcaption id="gallery-bar" data-i="galleryBar">Bar & Bühne</figcaption>
+    </figure>
+  </div>
 </section>
 <p id="alert" role="status"></p>
 </main>
