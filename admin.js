@@ -1,3 +1,4 @@
+import { reservationEditor } from './reservations-admin.js';
 import { $, db, el, result, protectedPage, alertText } from './shared.js';
 const definitions = [
  {table:'venue_content', key:'id', title:'Öffnungszeiten, Meldungen und Rechtstexte',fields:[
@@ -70,7 +71,7 @@ function editor(config, record, reload) {
 }
 async function open(){
  const root=$('#editors');
- root.replaceChildren();
+ root.replaceChildren(reservationEditor());
  for(const config of definitions){
    const section=el('section','','panel');
    const title=el('h2',config.title);

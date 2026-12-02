@@ -16,34 +16,50 @@
 .plan-zone.pool {background:#17443e;border-color:#487e73}
  .plan-table {display:flex;justify-content:center;padding:.15rem .3rem;font-size:clamp(.72rem,2vw,1rem)} .plan-table .sr {position:absolute} @media(max-width:520px){.plan-table{min-width:30px;min-height:34px}.plan-zone{font-size:.72rem}} </style>
 </head>
-<body>
+<body data-page="guest">
 <header class="mast"><a href="./" class="brand"><b aria-hidden="true">B</b><span>DIE BÜHNE<small>EVENT &amp; MUSIK BAR</small></span></a></header>
 <main>
 <h1>Tischplan</h1>
-<p>Draufsicht</p>
+<p>Wähle einen Tisch für deine Reservierungsanfrage.</p>
 <div class="plan" role="group" aria-label="Tischplan, Draufsicht">
   <span class="plan-item plan-zone" style="--x:23%;--y:6%">Bühne</span>
   <span class="plan-item plan-zone" style="--x:24%;--y:75%">Bar 1</span>
   <span class="plan-item plan-zone" style="--x:23%;--y:91%">Bar 2</span>
   <span class="plan-item plan-zone pool" style="--x:54%;--y:79%">Billard 25</span>
-  <span class="plan-item plan-table" style="--x:15%;--y:19%"><span class="sr">Tisch </span>3</span>
-  <span class="plan-item plan-table" style="--x:15%;--y:34%"><span class="sr">Tisch </span>2</span>
-  <span class="plan-item plan-table" style="--x:15%;--y:49%"><span class="sr">Tisch </span>1</span>
-  <span class="plan-item plan-table" style="--x:32%;--y:19%"><span class="sr">Tisch </span>4</span>
-  <span class="plan-item plan-table" style="--x:32%;--y:33%"><span class="sr">Tisch </span>5</span>
+  <button type="button" class="plan-item plan-table" style="--x:15%;--y:19%" data-reserve="3" aria-label="Tisch 3">3</button>
+  <button type="button" class="plan-item plan-table" style="--x:15%;--y:34%" data-reserve="2" aria-label="Tisch 2">2</button>
+  <button type="button" class="plan-item plan-table" style="--x:15%;--y:49%" data-reserve="1" aria-label="Tisch 1">1</button>
+  <button type="button" class="plan-item plan-table" style="--x:32%;--y:19%" data-reserve="4" aria-label="Tisch 4">4</button>
+  <button type="button" class="plan-item plan-table" style="--x:32%;--y:33%" data-reserve="5" aria-label="Tisch 5">5</button>
   <span class="plan-item plan-table" style="--x:33%;--y:45%">Dart 6</span>
-  <span class="plan-item plan-table" style="--x:36%;--y:60%">Couch 7</span>
-  <span class="plan-item plan-table" style="--x:25%;--y:60%"><span class="sr">Tisch </span>8</span>
-  <span class="plan-item plan-table" style="--x:56%;--y:22%"><span class="sr">Tisch </span>10</span>
-  <span class="plan-item plan-table" style="--x:72%;--y:22%"><span class="sr">Tisch </span>11</span>
-  <span class="plan-item plan-table" style="--x:70%;--y:53%"><span class="sr">Tisch </span>12</span>
-  <span class="plan-item plan-table" style="--x:70%;--y:66%"><span class="sr">Tisch </span>13</span>
-  <span class="plan-item plan-table" style="--x:85%;--y:70%"><span class="sr">Tisch </span>20</span>
-  <span class="plan-item plan-table" style="--x:94%;--y:91%"><span class="sr">Tisch </span>21</span>
-  <span class="plan-item plan-table" style="--x:80%;--y:91%"><span class="sr">Tisch </span>22</span>
-  <span class="plan-item plan-table" style="--x:66%;--y:91%"><span class="sr">Tisch </span>23</span>
-  <span class="plan-item plan-table" style="--x:80%;--y:80%"><span class="sr">Tisch </span>24</span>
+  <button type="button" class="plan-item plan-table" style="--x:39%;--y:60%" data-reserve="7">Couch 7</button>
+  <button type="button" class="plan-item plan-table" style="--x:25%;--y:60%" data-reserve="8" aria-label="Tisch 8">8</button>
+  <button type="button" class="plan-item plan-table" style="--x:56%;--y:22%" data-reserve="10" aria-label="Tisch 10">10</button>
+  <button type="button" class="plan-item plan-table" style="--x:72%;--y:22%" data-reserve="11" aria-label="Tisch 11">11</button>
+  <button type="button" class="plan-item plan-table" style="--x:70%;--y:53%" data-reserve="12" aria-label="Tisch 12">12</button>
+  <button type="button" class="plan-item plan-table" style="--x:70%;--y:66%" data-reserve="13" aria-label="Tisch 13">13</button>
+  <button type="button" class="plan-item plan-table" style="--x:85%;--y:70%" data-reserve="20" aria-label="Tisch 20">20</button>
+  <button type="button" class="plan-item plan-table" style="--x:92%;--y:91%" data-reserve="21" aria-label="Tisch 21">21</button>
+  <button type="button" class="plan-item plan-table" style="--x:80%;--y:91%" data-reserve="22" aria-label="Tisch 22">22</button>
+  <button type="button" class="plan-item plan-table" style="--x:66%;--y:91%" data-reserve="23" aria-label="Tisch 23">23</button>
+  <button type="button" class="plan-item plan-table" style="--x:80%;--y:80%" data-reserve="24" aria-label="Tisch 24">24</button>
 </div>
+<section class="panel" aria-labelledby="reservation-title">
+  <h2 id="reservation-title">Tischreservierung</h2>
+  <form id="reservation" method="post">
+    <label>Tisch <select name="table" required><option value="">Bitte auswählen</option><option value="1">Tisch 1</option><option value="2">Tisch 2</option><option value="3">Tisch 3</option><option value="4">Tisch 4</option><option value="5">Tisch 5</option><option value="7">Couch 7</option><option value="8">Tisch 8</option><option value="10">Tisch 10</option><option value="11">Tisch 11</option><option value="12">Tisch 12</option><option value="13">Tisch 13</option><option value="20">Tisch 20</option><option value="21">Tisch 21</option><option value="22">Tisch 22</option><option value="23">Tisch 23</option><option value="24">Tisch 24</option></select></label>
+    <div class="filters">
+      <label>Datum <input name="day" type="date" required></label>
+      <label>Uhrzeit <input name="time" type="time" required></label>
+      <label>Personen <input name="party" type="number" min="1" max="30" value="2" required></label>
+    </div>
+    <label>Name <input name="guestName" autocomplete="name" required minlength="2" maxlength="80"></label>
+    <label>E-Mail <input name="email" type="email" autocomplete="email" required maxlength="254"></label>
+    <p>Wir prüfen deine Anfrage und melden uns per E-Mail. <a href="./datenschutz.html">Datenschutz</a></p>
+    <button class="primary" type="submit" disabled>Anfrage senden</button>
+    <p id="reservation-status" role="status"></p>
+  </form>
+</section>
 </main>
-</body>
+<script type="module" src="./reservations.js"></script></body>
 </html>
