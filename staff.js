@@ -1,3 +1,5 @@
+import {staffOrders} from './table-orders.js';
+let stopOrders;
 import {settings} from './config.js';
 import { $, db, el, result, watch, sw, alertText, protectedPage, activeStatuses, labels } from './shared.js';
 let account, stop, timer, audio, initialized, known;
@@ -104,12 +106,15 @@ $('#sound').onclick=async()=>{try{audio ||= new (window.AudioContext||window.web
 for (const action of ['enable','disable','test']) $('#push-'+action).onclick=event=>pushAction(action,event.currentTarget);
 protectedPage('is_staff',user=>{
  account=user;initialized=false;known=new Set();
+ stopOrders?.();
+ stopOrders=staffOrders();
  stop=watch('staff-requests',refresh,online=>{$('#connection').textContent=online?'Live verbunden.':'Live-Verbindung unterbrochen. Die Liste wird regelmäßig erneut geladen.';});
  timer=setInterval(render,15000);
  refresh();
  pushState();
 },async()=>{
  const id=account?.id;
+ stopOrders?.();
  stop?.();clearInterval(timer);account=null;rows=[];$('#active').replaceChildren();$('#closed').replaceChildren();
  if (id) { try { await off(id); } catch {} }
 });
