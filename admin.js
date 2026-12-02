@@ -1,3 +1,4 @@
+import { eventEditor } from './events-admin.js';
 import { reservationEditor } from './reservations-admin.js';
 import { $, db, el, result, protectedPage, alertText } from './shared.js';
 const definitions = [
@@ -71,7 +72,7 @@ function editor(config, record, reload) {
 }
 async function open(){
  const root=$('#editors');
- root.replaceChildren(reservationEditor());
+ root.replaceChildren(reservationEditor(),eventEditor());
  for(const config of definitions){
    const section=el('section','','panel');
    const title=el('h2',config.title);
