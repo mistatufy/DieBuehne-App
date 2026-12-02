@@ -125,22 +125,24 @@ async function loadContent() {
  } catch { alertText(t('dataOffline')); }
 }
 let refreshGeneration = 0;
+function applyTableSession(next) {
+ const previousTable = session?.table_no;
+ session = next;
+ const table = session && Date.parse(session.expires_at)>Date.now() ? session.table_no : null;
+ if (previousTable !== table || table && !document.querySelector('#items button')) renderMenu();
+ orders.setTable(table);
+}
 async function refreshRequest() {
  const generation = ++refreshGeneration;
- try {
-   const [rows, tableSession] = await Promise.all([
-     result(db.from('service_requests').select().order('created_at',{ascending:false}).limit(1)),
-     result(db.from('table_sessions').select().maybeSingle())
-   ]);
-   if (generation !== refreshGeneration) return;
-   request = rows[0] || null;
-   const previousTable = session?.table_no;
-   session = tableSession;
-   const table = session && Date.parse(session.expires_at)>Date.now() ? session.table_no : null;
-   if (previousTable !== table || table && !document.querySelector('#items button')) renderMenu();
-   orders.setTable(table);
-   renderService();
- } catch { if (generation === refreshGeneration) alertText(t('network')); }
+ const [requests, tableSession] = await Promise.allSettled([
+   result(db.from('service_requests').select().order('created_at',{ascending:false}).limit(1)),
+   result(db.from('table_sessions').select().maybeSingle())
+ ]);
+ if (generation !== refreshGeneration) return;
+ if (tableSession.status==='fulfilled') applyTableSession(tableSession.value);
+ if (requests.status==='fulfilled') request = requests.value[0] || null;
+ if (requests.status==='rejected' || tableSession.status==='rejected') alertText(t('network'));
+ renderService();
 }
 let stopWatching;
 async function startSession(qr) {
@@ -159,7 +161,7 @@ async function startSession(qr) {
    }
    if (!auth) return;
    if (code && table) {
-     try { await result(db.rpc('join_table',{p_table:Number(table),p_code:code})); }
+     try { applyTableSession(await result(db.rpc('join_table',{p_table:Number(table),p_code:code}))); }
      catch { qrError='invalid'; }
    }
    await refreshRequest();
