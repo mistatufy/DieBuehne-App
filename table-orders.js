@@ -41,29 +41,35 @@ export function guestOrders(){
  payment.hidden=true;
  const paymentStatus=el('p');
  paymentStatus.setAttribute('role','status');
- const cash=action('Bar / Cash',async()=>{
-   if(!table || cash.disabled) return;
+ function paymentMessage(message,error=false){
+   paymentStatus.textContent=message;
+   paymentStatus.style.color=error?'#ff8b8b':'';
+ }
+ let paymentPending=false;
+ async function askForPayment(method){
+   if(!table || paymentPending) return;
    const checkoutTable=table;
-   cash.disabled=true;
+   paymentPending=true;
+   cash.disabled=card.disabled=true;
    try{
-     await result(db.rpc('request_cash_checkout'));
-     if(table===checkoutTable) paymentStatus.textContent='Barzahlung angefragt. Der Service kommt zu deinem Tisch.';
+     const chosen=await result(db.rpc('request_table_payment',{p_method:method}));
+     if(table!==checkoutTable) return;
+     paymentMessage((chosen==='karte'?'Kartenzahlung':'Barzahlung')+' angefragt. Der Service kommt zu deinem Tisch.');
    }catch(error){
      if(table!==checkoutTable) return;
-     paymentStatus.textContent={
-       PENDING_ORDERS:'Bitte warte, bis deine Bestellungen bearbeitet wurden.',
-       EMPTY_BILL:'Es gibt noch keine bestätigten Bestellungen.',
-       TABLE_ACTIVE:'Der Service bearbeitet bereits eine Anfrage an diesem Tisch.',
-       COOLDOWN:'Bitte warte kurz und versuche es erneut.'
-     }[error.message] || 'Die Zahlung konnte nicht angefragt werden. Bitte versuche es erneut.';
-     cash.disabled=false;
+     paymentMessage(error.message==='SESSION_REQUIRED'
+       ? 'Bitte scanne den QR-Code am Tisch erneut.'
+       : 'Die Anfrage konnte nicht gesendet werden. Bitte rufe den Service.',true);
+     cash.disabled=card.disabled=false;
+   }finally{
+     if(table===checkoutTable) paymentPending=false;
    }
- });
- const unavailable=el('button');
- unavailable.type='button';
- unavailable.disabled=true;
- unavailable.append(el('s','Deckel'),document.createTextNode(' · Nicht möglich'));
- payment.append(el('summary','Zahlen'),cash,unavailable,paymentStatus);
+ }
+ const cash=action('Bar',()=>askForPayment('bar'));
+ const card=action('Karte',()=>askForPayment('karte'));
+ const unavailable=action('',()=>paymentMessage('Fehler: Zahlung auf Deckel ist nicht möglich.',true));
+ unavailable.append(el('s','Deckel'));
+ payment.append(el('summary','Zahlen'),cash,card,unavailable,paymentStatus);
  bill.after(payment);
  const menuLink=el('a','Speisekarte öffnen','button');
  menuLink.href='#menu';
@@ -152,8 +158,9 @@ export function guestOrders(){
        bill.textContent=table?'':scanMessage;
        payment.hidden=!table;
        payment.open=false;
-       cash.disabled=false;
-       paymentStatus.textContent='';
+       paymentPending=false;
+       cash.disabled=card.disabled=false;
+       paymentMessage('');
        status.textContent='';
        panel.hidden=!table;
        cartLink.hidden=!table;
