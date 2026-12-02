@@ -22,45 +22,6 @@ function orderCard(row){
  return card;
 }
 
-function guestNavigation(deckel){
- const nav=$('nav[aria-label="Navigation"]');
- const home=$('#home');
- const menu=$('#menu');
- const service=$('#service');
- const events=$('#events');
- const gallery=$('#galerie');
- home.after(events);
- const deckelLink=el('a','Mein Deckel');
- deckelLink.href='#mein-deckel';
- nav.insertBefore(deckelLink,nav.querySelector('a[href="#events"]'));
-
- const style=el('style',`
-   nav[data-guest-views] a {min-width:0;padding-inline:.35rem;font-size:clamp(.72rem,2.7vw,1rem);}
-   nav[data-guest-views] a[aria-current="page"] {background:var(--gold);color:var(--bg);}
-   nav[data-guest-views] .nav-service:not([aria-current]) {background:transparent;color:inherit;}
- `);
- document.head.append(style);
- nav.setAttribute('data-guest-views','');
-
- const views=new Map([
-   ['home',home],['menu',menu],['service',service],
-   ['mein-deckel',deckel],['events',events],['galerie',gallery]
- ]);
- function show(scroll){
-   const fragment=location.hash.slice(1);
-   const active=fragment==='table-orders'?'service':views.has(fragment)?fragment:'home';
-   for(const [id,view] of views) view.hidden=id!==active;
-   for(const link of nav.querySelectorAll('a[href^="#"]')){
-     if(link.hash==='#'+(active==='galerie'?'home':active)) link.setAttribute('aria-current','page');
-     else link.removeAttribute('aria-current');
-   }
-   if(scroll) window.scrollTo(0,0);
-   if(fragment==='table-orders') $('#table-orders').scrollIntoView();
- }
- show(false);
- window.addEventListener('hashchange',()=>show(true));
-}
-
 export function guestOrders(){
  const panel=el('section','','panel');
  panel.id='table-orders';
@@ -68,10 +29,13 @@ export function guestOrders(){
  const status=el('p');
  status.setAttribute('role','status');
  const cartView=el('div');
- const deckel=el('section','','panel');
- deckel.id='mein-deckel';
  const scanMessage='Bitte scanne den QR-Code am Tisch.';
- const bill=el('div',scanMessage);
+ const bill=$('#deckel-content') || el('div',scanMessage);
+ if(!bill.isConnected){
+   const deckel=el('section','','panel');
+   deckel.append(el('h2','Mein Deckel'),bill);
+   $('#service').after(deckel);
+ }
  const menuLink=el('a','Speisekarte öffnen','button');
  menuLink.href='#menu';
  const cartLink=el('a','Zum Warenkorb','button');
@@ -79,10 +43,7 @@ export function guestOrders(){
  cartLink.hidden=true;
  $('#items').before(cartLink);
  panel.append(el('h2','Bestellen'),menuLink,cartView,status);
- deckel.append(el('h2','Mein Deckel'),bill);
  $('#service').append(panel);
- $('#service').after(deckel);
- guestNavigation(deckel);
  const cart=new Map();
  let table, requestId, busy=false, revision=0;
 
