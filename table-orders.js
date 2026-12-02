@@ -128,7 +128,8 @@ export function staffOrders(){
  const status=el('p');
  status.setAttribute('role','status');
  const list=el('div');
- panel.append(el('h2','Tischbestellungen'),status,list);
+ panel.append(el('h2','Offene Tische'),status,list);
+ const expandedTables=new Set();
  $('#secure').prepend(panel);
  let stopped=false, busy=false, revision=0;
 
@@ -154,11 +155,26 @@ export function staffOrders(){
    try{
      const rows=await result(db.from('table_orders').select(fields).in('status',openStatuses).order('created_at'));
      if(stopped || busy || current!==revision) return;
-     const tables=Map.groupBy(rows,row=>row.table_no);
+     const tables=new Map();
+     for(const row of rows){
+       if(!tables.has(row.table_no)) tables.set(row.table_no,[]);
+       tables.get(row.table_no).push(row);
+     }
+     for(const table of expandedTables){
+       if(!tables.has(table)) expandedTables.delete(table);
+     }
      list.replaceChildren(...[...tables].sort(([a],[b])=>a-b).map(([table,orders])=>{
-       const group=el('section','','panel');
+       const group=el('details','','card');
+       group.open=expandedTables.has(table);
+       group.ontoggle=()=>{
+         if(!group.isConnected) return;
+         if(group.open) expandedTables.add(table);
+         else expandedTables.delete(table);
+       };
        const accepted=orders.filter(row=>row.status==='accepted');
-       group.append(el('h3','Tisch '+table),el('p','Bestätigte Summe '+money(total(accepted)),'price'));
+       const pending=orders.length-accepted.length;
+       const summary='Tisch '+table+(pending===1?' · 1 neue Bestellung':pending?' · '+pending+' neue Bestellungen':'');
+       group.append(el('summary',summary),el('p','Bestätigte Summe '+money(total(accepted)),'price'));
        for(const row of orders){
          const card=orderCard(row);
          if(row.status==='pending'){
@@ -173,7 +189,7 @@ export function staffOrders(){
        }
        return group;
      }));
-     if(!tables.size) list.append(el('p','Keine offenen Bestellungen.'));
+     if(!tables.size) list.append(el('p','Keine offenen Tische.'));
    }catch{
      if(!stopped && current===revision) list.replaceChildren(el('p','Bestellungen konnten nicht geladen werden.'));
    }
