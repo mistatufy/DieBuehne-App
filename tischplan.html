@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#141210">
+<title>Tischplan · Die Bühne</title>
+<link rel="stylesheet" href="./style.css">
+<style>
+.plans {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,17rem),1fr));gap:1rem}
+.room {min-width:0;margin:0}
+.plan {position:relative;min-height:410px;aspect-ratio: 1.65;max-width:60rem;border:1px solid #6b5340;border-radius:.75rem;background:#171411}
+.plan-item {position:absolute;left:var(--x);top:var(--y);transform:translate(-50%,-50%);white-space:nowrap;display:grid;place-items:center}
+.plan-table {background:#3a2a19;color:#ffcb83;border:1px solid #a47742;border-radius:.45rem;min-width:44px;min-height:44px;font-weight:750}
+.plan-zone {padding:.33rem .5rem;background:#2c2520;border:1px solid #605047;border-radius:.4rem;font-size:.88rem;color:#fff4e8}
+.plan-zone.pool {background:#17443e;border-color:#487e73}
+ .plan-table {display:flex;justify-content:center;padding:.15rem .3rem;font-size:clamp(.72rem,2vw,1rem)} .plan-table .sr {position:absolute} @media(max-width:520px){.plan-table{min-width:30px;min-height:34px}.plan-zone{font-size:.72rem}} </style>
+</head>
+<body>
+<header class="mast"><a href="./" class="brand"><b aria-hidden="true">B</b><span>DIE BÜHNE<small>EVENT &amp; MUSIK BAR</small></span></a></header>
+<main>
+<h1>Tischplan</h1>
+<p>Draufsicht</p>
+<div class="plan" role="group" aria-label="Tischplan, Draufsicht">
+  <span class="plan-item plan-zone" style="--x:23%;--y:6%">Bühne</span>
+  <span class="plan-item plan-zone" style="--x:24%;--y:75%">Bar 1</span>
+  <span class="plan-item plan-zone" style="--x:23%;--y:91%">Bar 2</span>
+  <span class="plan-item plan-zone pool" style="--x:54%;--y:79%">Billard 25</span>
+  <span class="plan-item plan-table" style="--x:15%;--y:19%"><span class="sr">Tisch </span>3</span>
+  <span class="plan-item plan-table" style="--x:15%;--y:34%"><span class="sr">Tisch </span>2</span>
+  <span class="plan-item plan-table" style="--x:15%;--y:49%"><span class="sr">Tisch </span>1</span>
+  <span class="plan-item plan-table" style="--x:32%;--y:19%"><span class="sr">Tisch </span>4</span>
+  <span class="plan-item plan-table" style="--x:32%;--y:33%"><span class="sr">Tisch </span>5</span>
+  <span class="plan-item plan-table" style="--x:33%;--y:45%">Dart 6</span>
+  <span class="plan-item plan-table" style="--x:36%;--y:60%">Couch 7</span>
+  <span class="plan-item plan-table" style="--x:25%;--y:60%"><span class="sr">Tisch </span>8</span>
+  <span class="plan-item plan-table" style="--x:56%;--y:22%"><span class="sr">Tisch </span>10</span>
+  <span class="plan-item plan-table" style="--x:72%;--y:22%"><span class="sr">Tisch </span>11</span>
+  <span class="plan-item plan-table" style="--x:70%;--y:53%"><span class="sr">Tisch </span>12</span>
+  <span class="plan-item plan-table" style="--x:70%;--y:66%"><span class="sr">Tisch </span>13</span>
+  <span class="plan-item plan-table" style="--x:85%;--y:70%"><span class="sr">Tisch </span>20</span>
+  <span class="plan-item plan-table" style="--x:94%;--y:91%"><span class="sr">Tisch </span>21</span>
+  <span class="plan-item plan-table" style="--x:80%;--y:91%"><span class="sr">Tisch </span>22</span>
+  <span class="plan-item plan-table" style="--x:66%;--y:91%"><span class="sr">Tisch </span>23</span>
+  <span class="plan-item plan-table" style="--x:80%;--y:80%"><span class="sr">Tisch </span>24</span>
+</div>
+</main>
+</body>
+</html>
