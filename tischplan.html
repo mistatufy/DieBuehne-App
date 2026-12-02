@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#141210">
-<title>Tischplan · Die Bühne</title>
+<title>Tischreservierung · Die Bühne</title>
 <link rel="stylesheet" href="./style.css">
 <style>
 .plans {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,17rem),1fr));gap:1rem}
@@ -19,7 +19,7 @@
 <body data-page="guest">
 <header class="mast"><a href="./" class="brand"><b aria-hidden="true">B</b><span>DIE BÜHNE<small>EVENT &amp; MUSIK BAR</small></span></a></header>
 <main>
-<h1>Tischplan</h1>
+<h1>Tischreservierung</h1>
 <p>Wähle einen Tisch für deine Reservierungsanfrage.</p>
 <div class="plan" role="group" aria-label="Tischplan, Draufsicht">
   <span class="plan-item plan-zone" style="--x:23%;--y:6%">Bühne</span>
@@ -45,7 +45,7 @@
   <button type="button" class="plan-item plan-table" style="--x:80%;--y:80%" data-reserve="24" aria-label="Tisch 24">24</button>
 </div>
 <section class="panel" aria-labelledby="reservation-title">
-  <h2 id="reservation-title">Tischreservierung</h2>
+  <h2 id="reservation-title">Reservierungsanfrage</h2>
   <form id="reservation" method="post">
     <label>Tisch <select name="table" required><option value="">Bitte auswählen</option><option value="1">Tisch 1</option><option value="2">Tisch 2</option><option value="3">Tisch 3</option><option value="4">Tisch 4</option><option value="5">Tisch 5</option><option value="7">Couch 7</option><option value="8">Tisch 8</option><option value="10">Tisch 10</option><option value="11">Tisch 11</option><option value="12">Tisch 12</option><option value="13">Tisch 13</option><option value="20">Tisch 20</option><option value="21">Tisch 21</option><option value="22">Tisch 22</option><option value="23">Tisch 23</option><option value="24">Tisch 24</option></select></label>
     <div class="filters">
