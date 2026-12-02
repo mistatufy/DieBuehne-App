@@ -1,0 +1,184 @@
+import {$,db,el,result} from './shared.js';
+
+const fields='id,table_no,items,total_cents,status';
+const openStatuses=['pending','accepted'];
+const euro=new Intl.NumberFormat('de-DE',{style:'currency',currency:'EUR'});
+const money=cents=>euro.format(cents/100);
+const total=rows=>rows.reduce((sum,row)=>sum+row.total_cents,0);
+
+function action(label,run){
+ const button=el('button',label);
+ button.type='button';
+ button.onclick=run;
+ return button;
+}
+
+function orderCard(row){
+ const card=el('article','','card');
+ card.append(el('h3',row.status==='pending'?'Wartet auf Bestätigung':'Angenommen'));
+ const lines=el('ul');
+ for(const item of row.items) lines.append(el('li',item.quantity+' × '+item.name+' · '+money(item.quantity*item.price_cents)));
+ card.append(lines,el('p',money(row.total_cents),'price'));
+ return card;
+}
+
+export function guestOrders(){
+ const panel=el('section','','panel');
+ panel.id='table-orders';
+ panel.hidden=true;
+ const status=el('p');
+ status.setAttribute('role','status');
+ const cartView=el('div');
+ const bill=el('div');
+ panel.append(el('h2','Bestellen'),cartView,status,bill);
+ $('#menu').prepend(panel);
+ const cart=new Map();
+ let table, requestId, busy=false, revision=0;
+
+ function renderCart(){
+   const lines=el('ul');
+   for(const [id,item] of cart){
+     const line=el('li',item.quantity+' × '+item.name+' · '+money(item.quantity*item.price_cents)+' ');
+     const remove=action('−',()=>{
+       if(item.quantity===1) cart.delete(id);
+       else item.quantity--;
+       requestId=null;
+       renderCart();
+     });
+     remove.setAttribute('aria-label',item.name+' einmal entfernen');
+     remove.disabled=busy;
+     line.append(remove);
+     lines.append(line);
+   }
+   const send=action('Bestellung senden',submit);
+   send.disabled=busy || !cart.size;
+   cartView.replaceChildren(el('h3','Warenkorb'),lines,el('p','Summe '+money([...cart.values()].reduce((sum,item)=>sum+item.quantity*item.price_cents,0))),send);
+ }
+
+ async function submit(){
+   if(busy || !table || !cart.size) return;
+   const orderingTable=table;
+   busy=true;
+   renderCart();
+   try{
+     requestId ||= crypto.randomUUID();
+     const items=[...cart].map(([id,{quantity,price_cents}])=>({id,quantity,price_cents}));
+     await result(db.rpc('place_table_order',{p_id:requestId,p_table:orderingTable,p_items:items}));
+     if(table!==orderingTable) return;
+     cart.clear();
+     requestId=null;
+     status.textContent='Bestellung gesendet.';
+     await refresh();
+   }catch(error){
+     if(table!==orderingTable) return;
+     status.textContent=error.message==='MENU_CHANGED'
+       ? 'Die Karte hat sich geändert. Bitte lade die Seite neu und wähle erneut.'
+       : 'Bestellung konnte nicht bestätigt werden. Bitte erneut versuchen.';
+   }finally{
+     busy=false;
+     renderCart();
+   }
+ }
+
+ async function refresh(){
+   const current=++revision;
+   if(!table) return;
+   try{
+     const rows=await result(db.from('table_orders').select(fields).eq('table_no',table).in('status',openStatuses).order('created_at'));
+     if(current!==revision) return;
+     const accepted=rows.filter(row=>row.status==='accepted');
+     bill.replaceChildren(el('h3','Gemeinsame Rechnung · Tisch '+table),el('p','Bestätigte Summe '+money(total(accepted)),'price'),...rows.map(orderCard));
+   }catch{
+     if(current===revision) bill.replaceChildren(el('p','Rechnung konnte nicht geladen werden.'));
+   }
+ }
+
+ return {
+   setTable(next){
+     if(next!==table){
+       table=next;
+       cart.clear();
+       requestId=null;
+       bill.replaceChildren();
+       status.textContent='';
+       panel.hidden=!table;
+       renderCart();
+     }
+     return refresh();
+   },
+   button(item){
+     return action('Zum Warenkorb',()=>{
+       if(busy || !table) return;
+       const previous=cart.get(item.id);
+       if(previous?.quantity>=20 || (!previous && cart.size>=30)){
+         status.textContent='Maximal 30 verschiedene Artikel und 20 Stück je Artikel pro Bestellung.';
+         return;
+       }
+       cart.set(item.id,{name:item.name,price_cents:item.price_cents,quantity:(previous?.quantity||0)+1});
+       requestId=null;
+       status.textContent=item.name+' im Warenkorb.';
+       renderCart();
+     });
+   }
+ };
+}
+
+export function staffOrders(){
+ const panel=el('section','','panel');
+ const status=el('p');
+ status.setAttribute('role','status');
+ const list=el('div');
+ panel.append(el('h2','Tischbestellungen'),status,list);
+ $('#secure').prepend(panel);
+ let stopped=false, busy=false, revision=0;
+
+ async function update(button,table,id,state){
+   if(busy || stopped) return;
+   if(state==='close' && !confirm('Rechnung für Tisch '+table+' abschließen?')) return;
+   busy=true;
+   button.disabled=true;
+   try{
+     await result(db.rpc('manage_table_order',{p_table:table,p_order:id,p_action:state}));
+     status.textContent='Gespeichert.';
+   }catch(error){
+     status.textContent=error.message==='PENDING_ORDERS'?'Bitte zuerst alle offenen Bestellungen bearbeiten.':'Änderung konnte nicht bestätigt werden.';
+   }finally{
+     busy=false;
+     await load();
+     button.disabled=false;
+   }
+ }
+
+ async function load(){
+   const current=++revision;
+   try{
+     const rows=await result(db.from('table_orders').select(fields).in('status',openStatuses).order('created_at'));
+     if(stopped || busy || current!==revision) return;
+     const tables=Map.groupBy(rows,row=>row.table_no);
+     list.replaceChildren(...[...tables].sort(([a],[b])=>a-b).map(([table,orders])=>{
+       const group=el('section','','panel');
+       const accepted=orders.filter(row=>row.status==='accepted');
+       group.append(el('h3','Tisch '+table),el('p','Bestätigte Summe '+money(total(accepted)),'price'));
+       for(const row of orders){
+         const card=orderCard(row);
+         if(row.status==='pending'){
+           for(const [label,state] of [['Annehmen','accepted'],['Ablehnen','rejected']]){
+             card.append(action(label,event=>update(event.currentTarget,table,row.id,state)));
+           }
+         }
+         group.append(card);
+       }
+       if(accepted.length && accepted.length===orders.length){
+         group.append(action('Rechnung abschließen',event=>update(event.currentTarget,table,null,'close')));
+       }
+       return group;
+     }));
+     if(!tables.size) list.append(el('p','Keine offenen Bestellungen.'));
+   }catch{
+     if(!stopped && current===revision) list.replaceChildren(el('p','Bestellungen konnten nicht geladen werden.'));
+   }
+ }
+ load();
+ const timer=setInterval(load,5000);
+ return ()=>{stopped=true;clearInterval(timer);panel.remove();};
+}
