@@ -29,9 +29,19 @@ export function guestOrders(){
  const status=el('p');
  status.setAttribute('role','status');
  const cartView=el('div');
+ const deckel=el('section','','panel');
+ deckel.id='mein-deckel';
+ deckel.hidden=true;
  const bill=el('div');
- panel.append(el('h2','Bestellen'),cartView,status,bill);
- $('#menu').prepend(panel);
+ const menuLink=el('a','Speisekarte öffnen','button');
+ menuLink.href='#menu';
+ const cartLink=el('a','Zum Warenkorb','button');
+ cartLink.href='#table-orders';
+ cartLink.hidden=true;
+ $('#items').before(cartLink);
+ panel.append(el('h2','Bestellen'),menuLink,cartView,status);
+ deckel.append(el('h2','Mein Deckel'),bill);
+ $('#service').after(panel,deckel);
  const cart=new Map();
  let table, requestId, busy=false, revision=0;
 
@@ -52,7 +62,15 @@ export function guestOrders(){
    }
    const send=action('Bestellung senden',submit);
    send.disabled=busy || !cart.size;
-   cartView.replaceChildren(el('h3','Warenkorb'),lines,el('p','Summe '+money([...cart.values()].reduce((sum,item)=>sum+item.quantity*item.price_cents,0))),send);
+   const items=[...cart.values()];
+   const quantity=items.reduce((sum,item)=>sum+item.quantity,0);
+   cartLink.textContent='Warenkorb ('+quantity+')';
+   cartView.replaceChildren(el('h3','Warenkorb'));
+   if(!quantity){
+     cartView.append(el('p','Dein Warenkorb ist leer.'));
+     return;
+   }
+   cartView.append(lines,el('p','Summe '+money(items.reduce((sum,item)=>sum+item.quantity*item.price_cents,0)),'price'),send);
  }
 
  async function submit(){
@@ -87,7 +105,8 @@ export function guestOrders(){
      const rows=await result(db.from('table_orders').select(fields).eq('table_no',table).in('status',openStatuses).order('created_at'));
      if(current!==revision) return;
      const accepted=rows.filter(row=>row.status==='accepted');
-     bill.replaceChildren(el('h3','Gemeinsame Rechnung · Tisch '+table),el('p','Bestätigte Summe '+money(total(accepted)),'price'),...rows.map(orderCard));
+     bill.replaceChildren(el('p','Tisch '+table),el('p','Bestätigte Summe '+money(total(accepted)),'price'),el('h3','Bestellungen'));
+     bill.append(...(rows.length ? rows.map(orderCard) : [el('p','Noch keine Bestellungen.')]));
    }catch{
      if(current===revision) bill.replaceChildren(el('p','Rechnung konnte nicht geladen werden.'));
    }
@@ -102,12 +121,14 @@ export function guestOrders(){
        bill.replaceChildren();
        status.textContent='';
        panel.hidden=!table;
+       deckel.hidden=!table;
+       cartLink.hidden=!table;
        renderCart();
      }
      return refresh();
    },
    button(item){
-     return action('Zum Warenkorb',()=>{
+     return action('In den Warenkorb',()=>{
        if(busy || !table) return;
        const previous=cart.get(item.id);
        if(previous?.quantity>=20 || (!previous && cart.size>=30)){
