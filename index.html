@@ -11,45 +11,40 @@
 <link rel="apple-touch-icon" href="./icons/icon-192.png">
 <link rel="stylesheet" href="./style.css">
 <style>
-body[data-page="guest"] {padding-bottom:calc(7rem + env(safe-area-inset-bottom,0px));}
+body[data-page="guest"] {padding-bottom:1rem;}
+#main-menu {margin-block:1rem;}
+#guest-back {display:none;margin-block:0 .8rem;}
 .guest-views > :is(#drinks,#menu,#service,#mein-deckel,#events,#offers,#reserve,#meetme,#galerie,#info) {display:none;}
-.guest-views > :is(#drinks,#menu,#service,#mein-deckel,#events,#offers,#reserve,#meetme,#galerie,#info):target,
+.guest-views > :is(#menu,#service,#mein-deckel,#events,#offers,#reserve,#meetme,#galerie,#info):target,
+.guest-views:has(#drinks:target) > #menu,
 .guest-views:has(#table-orders:target) > #mein-deckel {display:block;}
 .guest-views:has(> :is(#drinks,#menu,#service,#mein-deckel,#events,#offers,#reserve,#meetme,#galerie,#info):target,#table-orders:target) > #home {display:none;}
-#drinks:target {display:none;}
-.guest-views:has(> #drinks:target) > #menu {display:block;}
+body:has(.guest-views > :is(#drinks,#menu,#service,#mein-deckel,#events,#offers,#reserve,#meetme,#galerie,#info):target,#table-orders:target) #guest-back {display:inline-flex;}
 #menu [data-menu-kind="drinks"], .guest-views:has(#drinks:target) #menu [data-menu-kind="food"] {display:none;}
 .guest-views:has(#drinks:target) #menu [data-menu-kind="drinks"] {display:block;}
 .view-intro {max-width:65ch;color:var(--muted);}
-#guest-nav {display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:.15rem;z-index:5;}
-#guest-nav a {min-width:0;padding:.3rem .1rem;font-size:clamp(.65rem,2.4vw,.91rem);overflow-wrap:anywhere;}
-@media (min-width:60rem){
- body[data-page="guest"] {padding-bottom:5rem;}
- #guest-nav {grid-template-columns:repeat(12,minmax(0,1fr));padding-inline:max(.4rem,calc((100vw - 72rem)/2));}
-}
-body:not(:has(.guest-views > :is(#drinks,#menu,#service,#mein-deckel,#events,#offers,#reserve,#meetme,#galerie,#info):target,#table-orders:target)) #guest-nav a[href="#home"],
-body:has(#table-orders:target) #guest-nav a[href="#mein-deckel"],
-body:has(.guest-views > #drinks:target) #guest-nav a[href="#drinks"],
-body:has(.guest-views > #menu:target) #guest-nav a[href="#menu"],
-body:has(.guest-views > #service:target) #guest-nav a[href="#service"],
-body:has(.guest-views > #mein-deckel:target) #guest-nav a[href="#mein-deckel"],
-body:has(.guest-views > #events:target) #guest-nav a[href="#events"],
-body:has(.guest-views > #offers:target) #guest-nav a[href="#offers"],
-body:has(.guest-views > #reserve:target) #guest-nav a[href="#reserve"],
-body:has(.guest-views > #meetme:target) #guest-nav a[href="#meetme"],
-body:has(.guest-views > #galerie:target) #guest-nav a[href="#galerie"],
-body:has(.guest-views > #info:target) #guest-nav a[href="#info"] {background:var(--gold);color:var(--bg);}
 </style>
+<link rel="stylesheet" href="./kneipengott.css">
 </head>
 <body data-page="guest">
 <header class="mast"><a href="./" class="brand"><b aria-hidden="true">B</b><span>DIE BÜHNE<small>EVENT & MUSIK BAR</small></span></a>
 </header>
-<main id="main" class="guest-views">
+<main id="main" class="guest-views"><a id="guest-back" class="button" href="#home">← Hauptmenü</a>
 <section id="home">
 <div class="hero"><p class="eyebrow">ZWIESEL · EVENT &amp; MUSIK BAR</p>
 <h1 data-i="welcome">Willkommen<br>in der Bühne.</h1>
 <p class="view-intro">Musik, Veranstaltungen und ein Treffpunkt für einen Abend in Zwiesel.</p></div>
-<a class="venue-preview" href="#galerie"><img src="./galerie/buehne.png" width="1671" height="941" alt=""><span data-i="gallery">Galerie</span></a>
+<div id="main-menu" class="main-tiles" aria-label="Hauptmenü"><a class="game-tile" href="#menu"><span aria-hidden="true">🍽</span><strong>Speisekarte</strong></a>
+<a class="game-tile" href="#drinks"><span aria-hidden="true">🥤</span><strong>Getränkekarte</strong></a>
+<a class="game-tile" href="#service"><span aria-hidden="true">🔔</span><strong>Service</strong></a>
+<a class="game-tile" href="#mein-deckel"><span aria-hidden="true">🧾</span><strong>Mein Deckel</strong></a>
+<a class="game-tile" href="#reserve"><span aria-hidden="true">📅</span><strong>Reservieren</strong></a>
+<a class="game-tile" href="#events"><span aria-hidden="true">🎵</span><strong>Veranstaltungen</strong></a>
+<a class="game-tile" href="./spiele.html"><span aria-hidden="true">🎮</span><strong>Spiele</strong></a>
+<a class="game-tile" href="#meetme"><span aria-hidden="true">👋</span><strong>MeetMe</strong></a>
+<a class="game-tile" href="#offers"><span aria-hidden="true">★</span><strong>Angebote</strong></a>
+<a class="game-tile" href="#galerie"><span aria-hidden="true">▣</span><strong>Galerie</strong></a>
+<a class="game-tile" href="#info"><span aria-hidden="true">ⓘ</span><strong>Infos</strong></a></div>
 </section>
 <section class="panel" id="info"><h2>Infos</h2><h3>Öffnungszeiten</h3><p id="venue-hours"></p>
 <article id="news-panel" hidden><h3 data-i="news">Neuigkeiten</h3><p id="venue-news"></p><p id="venue-promotion"></p></article></section>
@@ -106,7 +101,7 @@ body:has(.guest-views > #info:target) #guest-nav a[href="#info"] {background:var
 <label><span class="sr">Sprache / Language</span><select id="locale"><option value="de">Deutsch</option><option value="en">English</option><option value="hu">Magyar</option><option value="cs">Čeština</option></select>
 </label>
 </footer>
-<nav id="guest-nav" aria-label="Navigation"><a href="#home" data-i="home">Home</a><a href="#menu" data-i="menu">Speisekarte</a><a href="#drinks">Getränkekarte</a><a href="#service" data-i="serviceShort">Service</a><a href="#mein-deckel">Mein Deckel</a><a href="#events" data-i="events">Events</a><a href="#offers">Angebote</a><a href="#reserve">Reservieren</a><a href="#meetme">MeetMe</a><a href="#galerie" data-i="gallery">Galerie</a><a href="#info">Infos</a><a href="./bierfang.html">Spiel</a></nav>
+
 <script type="module" src="./guest.js?v=karten-1">
 </script>
 </body>
