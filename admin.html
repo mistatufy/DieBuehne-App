@@ -10,6 +10,11 @@
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="apple-touch-icon" href="./icons/icon-192.png">
 <link rel="stylesheet" href="./style.css">
+<style>
+#admin-tabs {display:flex;flex-wrap:wrap;gap:.45rem;margin:1rem 0;}
+#admin-tabs button[aria-selected="true"] {background:var(--gold);color:var(--bg);}
+#editors:not(:has(> [data-admin-view])) > section {display:none;}
+</style>
 </head>
 <body data-page="admin">
 <header class="mast"><a href="./" class="brand"><b aria-hidden="true">B</b><span>DIE BÜHNE<small>EVENT & MUSIK BAR</small></span></a>
@@ -22,16 +27,23 @@
 </label><button class="primary">Anmelden</button>
 </form>
 <section id="secure" hidden><button id="logout">Abmelden</button>
-<section class="panel"><h2>Tisch-QR-Code ausstellen</h2>
+<div id="admin-tabs" role="tablist" aria-label="Verwaltungsbereiche"></div>
+<section class="panel" id="admin-qr-panel" hidden><h2>Tisch-QR-Code ausstellen</h2>
 <form id="qr">
 <label>Tischnummer <input name="table" type="number" min="1" max="999" required>
 </label>
 <label><input name="confirm" type="checkbox" required> Einen neuen Code ausstellen. Ein früherer Code und laufende Tischsitzungen verlieren ihre Gültigkeit.</label><button class="primary">QR-Code erstellen</button>
 </form><div id="qr-image"></div><p id="qr-link"></p>
-</section><p><a class="button" href="./meetme-admin.html">MeetMe-Verwaltung</a></p><div id="editors"></div>
+</section><details class="panel" id="meetme-admin-panel">
+ <summary>MeetMe-Verwaltung</summary>
+ <p id="meetme-admin-status" role="status"></p>
+ <div id="meetme-admin-embedded"></div>
+</details><div id="editors"></div>
 </section>
 </main>
 <script type="module" src="./admin.js">
 </script>
+<script type="module" src="./meetme-admin.js?v=embedded-1"></script>
+<script type="module" src="./admin-tabs.js?v=1"></script>
 </body>
 </html>

@@ -1,6 +1,12 @@
 import {$,db,el,result,alertText,protectedPage} from './shared.js';
 
-const root=$('#meetme-admin');
+const embedded=$('#meetme-admin-panel');
+const root=embedded ? $('#meetme-admin-embedded') : $('#meetme-admin');
+const feedback=message=>{
+ if(embedded) $('#meetme-admin-status').textContent=message;
+ else alertText(message);
+};
+let generation=0;
 const rpc=(name,args)=>result(db.rpc(name,args));
 const storage=()=>db.storage.from('buehne-meetme');
 const dates=new Intl.DateTimeFormat('de-DE',{dateStyle:'medium',timeStyle:'short',timeZone:'Europe/Berlin'});
@@ -15,15 +21,17 @@ function action(label,run){
  button.type='button';
  button.onclick=async()=>{
    button.disabled=true;
-   try{await run();alertText('Gespeichert.');await render();}
-   catch{alertText('Aktion fehlgeschlagen. Bitte aktualisieren und erneut versuchen.');}
+   try{await run();feedback('Gespeichert.');await render();}
+   catch{feedback('Aktion fehlgeschlagen. Bitte aktualisieren und erneut versuchen.');}
    finally{button.disabled=false;}
  };
  return button;
 }
 
 async function render(){
+ const loadGeneration=++generation;
  const state=await rpc('meetme_admin_state');
+ if(loadGeneration!==generation || (embedded && ($('#secure').hidden || !embedded.open))) return;
  const reviews=section('Selfies zur Freigabe');
  for(const photo of state.pending){
    const card=el('article','','card');
@@ -86,6 +94,25 @@ async function render(){
  root.replaceChildren(reviews,contest,rooms);
 }
 
-protectedPage('is_admin',async()=>{
- try{await render();}catch{alertText('MeetMe-Verwaltung konnte nicht geladen werden.');}
-},()=>root.replaceChildren());
+async function openMeetMe(){
+ try{await render();}catch{feedback('MeetMe-Verwaltung konnte nicht geladen werden.');}
+}
+function clear(){
+ generation++;
+ root.replaceChildren();
+ feedback('');
+}
+if(embedded){
+ const secure=$('#secure');
+ embedded.addEventListener('toggle',()=>{
+   if(embedded.open && !secure.hidden) openMeetMe();
+ });
+ new MutationObserver(()=>{
+   if(secure.hidden){
+     embedded.open=false;
+     clear();
+   }else if(embedded.open) openMeetMe();
+ }).observe(secure,{attributes:true,attributeFilter:['hidden']});
+}else if(root){
+ protectedPage('is_admin',openMeetMe,clear);
+}
