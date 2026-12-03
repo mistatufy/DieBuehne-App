@@ -29,6 +29,8 @@ function action(label,run){
      alertText({
        QR_REQUIRED:'Bitte scanne den Tisch-QR-Code erneut und aktiviere MeetMe.',
        CONTEST_CLOSED:'Der Wettbewerb ist geschlossen.',
+       INVALID_RECOVERY:'Der Wiederherstellungscode ist ungültig oder wurde bereits benutzt.',
+       PROFILE_EXISTS:'Auf diesem Gerät ist bereits ein Profil eingerichtet.',
        '23505':'Du hast in diesem Wettbewerb bereits abgestimmt.'
      }[error.message] || { '23505':'Du hast in diesem Wettbewerb bereits abgestimmt.' }[error.code] || 'Aktion fehlgeschlagen. Bitte versuche es erneut.');
    }finally{button.disabled=false;}
@@ -42,12 +44,37 @@ function section(title){
  return panel;
 }
 
+let challengeScript;
+async function captcha(){
+ if(!settings.turnstileSiteKey) return undefined;
+ challengeScript ||= new Promise((resolve,reject)=>{
+   const script=el('script');
+   script.src='https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
+   script.onload=resolve;
+   script.onerror=()=>{challengeScript=null;script.remove();reject(new Error('CAPTCHA'));};
+   document.head.append(script);
+ });
+ await challengeScript;
+ return new Promise((resolve,reject)=>{
+   const slot=$('#meetme-challenge');
+   const mount=el('div');
+   slot.replaceChildren(mount);
+   window.turnstile.ready(()=>{
+     const key=window.turnstile.render(mount,{
+       sitekey:settings.turnstileSiteKey,
+       callback:token=>{window.turnstile.remove(key);resolve(token);},
+       'error-callback':()=>{window.turnstile.remove(key);reject(new Error('CAPTCHA'));}
+     });
+   });
+ });
+}
+
 async function start(){
  const {createClient}=await import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.102.1/+esm');
  const client=createClient(settings.url,settings.publishableKey,{auth:{storageKey:'buehne-meetme-account',flowType:'pkce'}});
  const storage=client.storage.from(bucket);
  const rpc=(name,args)=>result(client.rpc(name,args));
- const {session}=await result(client.auth.getSession());
+ let {session}=await result(client.auth.getSession());
  const pass=()=>localStorage.getItem(passKey);
  if(!session){
    login.hidden=false;
@@ -56,11 +83,16 @@ async function start(){
      const button=$('button',login);
      button.disabled=true;
      try{
-       const email=login.elements.email.value.trim();
-       await result(client.auth.signInWithOtp({email,options:{emailRedirectTo:new URL('./meetme.html',location.href).href}}));
-       alertText('Der Anmeldelink wurde per E-Mail verschickt. Öffne ihn in diesem Browser.');
-     }catch{alertText('Der Anmeldelink konnte nicht verschickt werden. Bitte versuche es erneut.');}
-     finally{button.disabled=false;}
+       const captchaToken=await captcha();
+       ({session}=await result(client.auth.signInAnonymously({options:{captchaToken}})));
+       if(!session) throw new Error('SESSION_REQUIRED');
+       login.hidden=true;
+       alertText('');
+       await render();
+     }catch{
+       login.hidden=false;
+       alertText('MeetMe konnte nicht geöffnet werden. Bitte versuche es erneut.');
+     }finally{button.disabled=false;}
    };
    return;
  }
@@ -84,12 +116,41 @@ async function start(){
      alertText('Profil gespeichert.');
      await render();
    }),el('p',data.points+' Punkte'));
-   profile.append(action('Abmelden',async()=>{
-     await rpc('meetme_hide');
-     localStorage.removeItem(passKey);
-     await result(client.auth.signOut({scope:'local'}));
-     location.href='./meetme.html';
-   }));
+   profile.append(el('p','Je 10 Punkte verfallen 30 Tage nach der Freigabe des Selfies.'));
+   if(data.nickname){
+     const recovery=el('details');
+     recovery.append(el('summary','Wiederherstellungscode'));
+     recovery.append(el('p','Speichere den Code an einem sicheren Ort. Wer ihn hat, kann dein Profil übernehmen. Ein neuer Code ersetzt den bisherigen.'));
+     const codeField=el('input');
+     codeField.readOnly=true;
+     codeField.hidden=true;
+     const codeLabel=el('label','Dein einmaliger Code');
+     codeLabel.hidden=true;
+     codeLabel.append(codeField);
+     recovery.append(action('Neuen Code erstellen',async()=>{
+       codeField.value=await rpc('meetme_recovery_code');
+       codeLabel.hidden=false;
+       codeField.hidden=false;
+       codeField.focus();
+       codeField.select();
+     }),codeLabel);
+     profile.append(recovery);
+   }else{
+     const recovery=el('details');
+     recovery.append(el('summary','Vorhandenes Profil wiederherstellen'));
+     const input=el('input');
+     input.autocomplete='off';
+     input.spellcheck=false;
+     input.maxLength=50;
+     const label=el('label','Wiederherstellungscode');
+     label.append(input);
+     recovery.append(label,action('Profil wiederherstellen',async()=>{
+       await rpc('meetme_recover',{p_code:input.value.replace(/\s/g,'').toLowerCase()});
+       alertText('Profil wiederhergestellt. Erstelle einen neuen Code für später.');
+       await render();
+     }));
+     profile.append(recovery);
+   }
    const presence=section('Wer ist da?');
    if(data.visible){
      presence.append(el('p','Du bist sichtbar. Andere sehen deinen Anzeigenamen und deinen Bereich.'));
@@ -178,6 +239,10 @@ async function start(){
    }
  }
 
- await render();
+ try{await render();}
+ catch(error){
+   if(error.message!=='ACCOUNT_REQUIRED') throw error;
+   content.replaceChildren(el('p','Dieses Profil wurde auf ein anderes Gerät übertragen.'));
+ }
 }
 start().catch(()=>alertText('MeetMe ist derzeit nicht verfügbar.'));
