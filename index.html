@@ -12,19 +12,24 @@
 <link rel="stylesheet" href="./style.css">
 <style>
 body[data-page="guest"] {padding-bottom:calc(7rem + env(safe-area-inset-bottom,0px));}
-.guest-views > :is(#menu,#service,#mein-deckel,#events,#offers,#reserve,#meetme,#galerie,#info) {display:none;}
-.guest-views > :is(#menu,#service,#mein-deckel,#events,#offers,#reserve,#meetme,#galerie,#info):target,
+.guest-views > :is(#drinks,#menu,#service,#mein-deckel,#events,#offers,#reserve,#meetme,#galerie,#info) {display:none;}
+.guest-views > :is(#drinks,#menu,#service,#mein-deckel,#events,#offers,#reserve,#meetme,#galerie,#info):target,
 .guest-views:has(#table-orders:target) > #mein-deckel {display:block;}
-.guest-views:has(> :is(#menu,#service,#mein-deckel,#events,#offers,#reserve,#meetme,#galerie,#info):target,#table-orders:target) > #home {display:none;}
+.guest-views:has(> :is(#drinks,#menu,#service,#mein-deckel,#events,#offers,#reserve,#meetme,#galerie,#info):target,#table-orders:target) > #home {display:none;}
+#drinks:target {display:none;}
+.guest-views:has(> #drinks:target) > #menu {display:block;}
+#menu [data-menu-kind="drinks"], .guest-views:has(#drinks:target) #menu [data-menu-kind="food"] {display:none;}
+.guest-views:has(#drinks:target) #menu [data-menu-kind="drinks"] {display:block;}
 .view-intro {max-width:65ch;color:var(--muted);}
-#guest-nav {display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:.15rem;z-index:5;}
+#guest-nav {display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:.15rem;z-index:5;}
 #guest-nav a {min-width:0;padding:.3rem .1rem;font-size:clamp(.65rem,2.4vw,.91rem);overflow-wrap:anywhere;}
 @media (min-width:60rem){
  body[data-page="guest"] {padding-bottom:5rem;}
- #guest-nav {grid-template-columns:repeat(10,minmax(0,1fr));padding-inline:max(.4rem,calc((100vw - 72rem)/2));}
+ #guest-nav {grid-template-columns:repeat(11,minmax(0,1fr));padding-inline:max(.4rem,calc((100vw - 72rem)/2));}
 }
-body:not(:has(.guest-views > :is(#menu,#service,#mein-deckel,#events,#offers,#reserve,#meetme,#galerie,#info):target,#table-orders:target)) #guest-nav a[href="#home"],
+body:not(:has(.guest-views > :is(#drinks,#menu,#service,#mein-deckel,#events,#offers,#reserve,#meetme,#galerie,#info):target,#table-orders:target)) #guest-nav a[href="#home"],
 body:has(#table-orders:target) #guest-nav a[href="#mein-deckel"],
+body:has(.guest-views > #drinks:target) #guest-nav a[href="#drinks"],
 body:has(.guest-views > #menu:target) #guest-nav a[href="#menu"],
 body:has(.guest-views > #service:target) #guest-nav a[href="#service"],
 body:has(.guest-views > #mein-deckel:target) #guest-nav a[href="#mein-deckel"],
@@ -54,7 +59,12 @@ body:has(.guest-views > #info:target) #guest-nav a[href="#info"] {background:var
 <section class="panel" id="meetme"><h2>MeetMe</h2><p class="view-intro">Lerne andere Gäste kennen oder reiche ein Selfie für den Wettbewerb ein. Ob andere Gäste dich sehen, entscheidest du selbst.</p><a class="button primary" href="./meetme.html">MeetMe öffnen</a></section>
 <article class="panel" id="events"><h2 data-i="events">Veranstaltungen</h2><p class="view-intro">Entdecke die nächsten Veranstaltungen und reserviere direkt im Kalender.</p><p id="venue-events"></p><a class="button" href="./events.html">Veranstaltungskalender</a>
 </article>
-<section class="panel" id="menu"><h2 data-i="menu">Speisekarte</h2><p class="view-intro">Wähle Speisen und Getränke. Deinen Warenkorb findest du unter Mein Deckel.</p><div class="filters">
+<div id="drinks" aria-hidden="true"></div>
+<section class="panel" id="menu">
+<h2 data-menu-kind="food">Speisekarte</h2>
+<h2 data-menu-kind="drinks">Getränkekarte</h2>
+<p class="view-intro" data-menu-kind="food">Wähle deine Speisen. Deinen Warenkorb findest du unter Mein Deckel.</p>
+<p class="view-intro" data-menu-kind="drinks">Wähle deine Getränke. Deinen Warenkorb findest du unter Mein Deckel.</p><div class="filters">
 <label><span data-i="search">Suchen</span><input id="search" type="search">
 </label>
 <label><span data-i="category">Kategorie</span><select id="category"></select>
@@ -96,8 +106,8 @@ body:has(.guest-views > #info:target) #guest-nav a[href="#info"] {background:var
 <label><span class="sr">Sprache / Language</span><select id="locale"><option value="de">Deutsch</option><option value="en">English</option><option value="hu">Magyar</option><option value="cs">Čeština</option></select>
 </label>
 </footer>
-<nav id="guest-nav" aria-label="Navigation"><a href="#home" data-i="home">Home</a><a href="#menu" data-i="menu">Speisekarte</a><a href="#service" data-i="serviceShort">Service</a><a href="#mein-deckel">Mein Deckel</a><a href="#events" data-i="events">Events</a><a href="#offers">Angebote</a><a href="#reserve">Reservieren</a><a href="#meetme">MeetMe</a><a href="#galerie" data-i="gallery">Galerie</a><a href="#info">Infos</a></nav>
-<script type="module" src="./guest.js?v=meetme-1">
+<nav id="guest-nav" aria-label="Navigation"><a href="#home" data-i="home">Home</a><a href="#menu" data-i="menu">Speisekarte</a><a href="#drinks">Getränkekarte</a><a href="#service" data-i="serviceShort">Service</a><a href="#mein-deckel">Mein Deckel</a><a href="#events" data-i="events">Events</a><a href="#offers">Angebote</a><a href="#reserve">Reservieren</a><a href="#meetme">MeetMe</a><a href="#galerie" data-i="gallery">Galerie</a><a href="#info">Infos</a></nav>
+<script type="module" src="./guest.js?v=karten-1">
 </script>
 </body>
 </html>

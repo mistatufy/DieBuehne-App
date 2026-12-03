@@ -57,16 +57,28 @@ async function language(next) {
    select.replaceChildren(new Option(t('unspecified'),''),...values.map(key=>new Option(t(key),key)));
    select.value=previous;
  }
- const category = $('#category').value;
- $('#category').replaceChildren(new Option(t('all'),''),...[...new Set(items.map(item=>item.category))].map(name=>new Option(name,name)));
- $('#category').value = category;
  renderContent();
  renderService();
 }
+function isDrinkCategory(category){
+ const words=category.toLocaleLowerCase('de-DE').normalize('NFD').replace(/\p{M}/gu,'');
+ return /getrank|getraenk|bier|weine?|shots?|softdrinks?|cocktails?|mocktails?|longdrinks?|heissgetrank|kaffee|cafe|espresso|cappuccino|spirituosen|schnaps|whisk|vodka|aperiti|prosecco|champagner|\b(tee|tequila|gin|rum|sekt|wasser|saft|safte|cola|limo|limonade|energy|schorle|cider|radler|alkoholfrei|drinks)\b/u.test(words);
+}
+let lastCard;
 function renderMenu() {
+ const drinks=location.hash==='#drinks';
+ const entries=items.filter(item=>isDrinkCategory(item.category)===drinks);
+ const filter=$('#category');
+ const previous=lastCard===drinks?filter.value:'';
+ if(lastCard!==drinks) $('#search').value='';
+ lastCard=drinks;
+ const options=[...new Set(entries.map(item=>item.category))];
+ filter.replaceChildren(new Option(t('all'),''),...options.map(name=>new Option(name,name)));
+ filter.value=options.includes(previous)?previous:'';
+
  const query = $('#search').value.toLocaleLowerCase(locale).trim();
  const category = $('#category').value;
- const cards = items.filter(item => (!category || item.category===category) &&
+ const cards = entries.filter(item => (!category || item.category===category) &&
    [item.name,item.description,item.category].join(' ').toLocaleLowerCase(locale).includes(query)).map(item => {
    const card = el('article','','card');
    image(item.image_url,card);
@@ -232,6 +244,7 @@ await language(locale);
 loadContent();
 startSession(initialQr);
 window.addEventListener('hashchange',()=>{
+ renderMenu();
  const qr=readQr();
  if(qr)startSession(qr);
 });
