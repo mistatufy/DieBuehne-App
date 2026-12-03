@@ -19,3 +19,73 @@
 .game-tile span {color:#ffbf65;font-size:1.55rem;font-weight:800;}
 .game-tile strong {font-size:clamp(1rem,3.8vw,1.25rem);}
 @media(min-width:46rem){.rpg-stats{grid-template-columns:repeat(4,minmax(0,1fr));}.rpg-tabs{grid-template-columns:repeat(5,minmax(0,1fr));}}
+
+/* Guest navigation and games */
+.venue-hero.hero {
+ display:flex;
+ flex-direction:column;
+ justify-content:end;
+ min-height:clamp(17rem,45vw,32rem);
+ padding:clamp(1.25rem,5vw,3.8rem);
+ border-radius:.55rem;
+ border:1px solid #685540;
+ background:
+   linear-gradient(90deg,rgba(17,14,12,.94),rgba(17,14,12,.48) 65%,rgba(17,14,12,.17)),
+   linear-gradient(0deg,#18120ee8,transparent 58%),
+   #281c15 url("./galerie/bar.png") center 44% / cover no-repeat;
+}
+.venue-hero h1 {max-width:18ch;margin:.4rem 0 .45rem;font-size:clamp(2.55rem,7.2vw,5.85rem);color:#fff3df;}
+.venue-hero .view-intro {max-width:44ch;color:#f2dec4;}
+#main-menu {gap:clamp(.45rem,1.8vw,.9rem);margin-block:clamp(.75rem,2.5vw,1.4rem);}
+.main-tiles .game-tile {
+ position:relative;
+ min-height:clamp(5.5rem,15vw,8rem);
+ padding:clamp(.7rem,2.4vw,1.4rem);
+ align-content:center;
+ gap:.55rem;
+ border:1px solid #594736;
+ border-radius:.5rem;
+ background:#201b16;
+ color:var(--ink);
+}
+#main-menu .game-tile {padding-inline-end:clamp(1.15rem,4vw,2.55rem);}
+#main-menu .game-tile::after {
+ content:"";
+ position:absolute;
+ right:clamp(.58rem,2vw,1.15rem);
+ top:50%;
+ width:.34rem;height:.34rem;
+ border-top:1px solid #a48a6c;border-right:1px solid #a48a6c;
+ transform:translateY(-50%) rotate(45deg);
+}
+.main-tiles .game-tile:hover,.main-tiles .game-tile:focus-visible {background:#2b231a;border-color:var(--gold);}
+.main-tiles .game-tile strong {font-weight:580;font-size:clamp(.83rem,3.6vw,1.14rem);line-height:1.16;overflow-wrap:normal;hyphens:auto;}
+.game-tile .menu-icon {width:1.5rem;height:1.5rem;color:var(--gold);display:block;position:relative;font-size:0;}
+.menu-icon::before,.menu-icon::after {content:"";position:absolute;box-sizing:border-box;}
+.icon-menu::before {inset:.2rem;border:1px solid;border-radius:50%;}
+.icon-menu::after {inset:.43rem;border:1px solid;border-radius:50%;}
+.icon-drinks::before {inset:.24rem .35rem .15rem;border:1px solid;border-top:0;border-radius:0 0 .18rem .18rem;transform:perspective(10px) rotateX(-9deg);}
+.icon-drinks::after {width:.7rem;left:.4rem;top:.65rem;border-top:1px solid;}
+.icon-service::before {inset:.35rem .24rem .32rem;border:1px solid;border-radius:1rem 1rem 0 0;}
+.icon-service::after {width:.35rem;height:.18rem;border:1px solid;left:.575rem;top:.19rem;border-radius:.13rem;}
+.icon-deckel::before {inset:.18rem .36rem;border:1px solid;border-radius:.08rem;}
+.icon-deckel::after {left:.55rem;right:.55rem;top:.55rem;height:.3rem;border-block:1px solid;}
+.icon-reserve::before,.icon-events::before {inset:.31rem .15rem .19rem;border:1px solid;border-radius:.13rem;}
+.icon-reserve::after {inset:.58rem .2rem auto;border-top:1px solid;}
+.icon-events::after {left:.62rem;top:.67rem;width:.25rem;height:.25rem;background:currentColor;transform:rotate(45deg);}
+.icon-games::before {inset:.42rem .13rem .28rem;border:1px solid;border-radius:.25rem;}
+.icon-games::after {width:.15rem;height:.15rem;top:.68rem;left:.42rem;background:currentColor;box-shadow:.55rem 0 currentColor,.74rem .12rem currentColor;}
+.icon-meetme::before {width:.38rem;height:.38rem;left:.25rem;top:.28rem;border:1px solid;border-radius:50%;box-shadow:.62rem 0 0 -.06rem var(--panel),.62rem 0 0 0 currentColor;}
+.icon-meetme::after {inset:.77rem .18rem .25rem;border:1px solid;border-bottom:0;border-radius:.45rem .45rem 0 0;}
+.icon-offers::before {inset:.31rem;border:1px solid;transform:rotate(45deg);border-radius:.12rem;}
+.icon-offers::after {width:.19rem;height:.19rem;top:.65rem;left:.65rem;background:currentColor;border-radius:50%;}
+.icon-gallery::before {inset:.27rem .15rem;border:1px solid;border-radius:.13rem;}
+.icon-gallery::after {width:.52rem;height:.52rem;left:.4rem;top:.63rem;border-left:1px solid;border-top:1px solid;transform:rotate(45deg);}
+.icon-info::before {inset:.21rem;border:1px solid;border-radius:50%;}
+.icon-info::after {height:.38rem;top:.65rem;left:.72rem;border-left:1px solid;box-shadow:0 -.19rem 0 -.11rem currentColor;}
+.icon-bierfang::before {inset:.37rem .44rem .16rem .25rem;border:1px solid;border-radius:.14rem;}
+.icon-bierfang::after {width:.3rem;height:.48rem;left:1.05rem;top:.54rem;border:1px solid;border-left:0;border-radius:0 .2rem .2rem 0;}
+.icon-rpg::before {inset:.28rem;border:1px solid;transform:rotate(45deg);border-radius:.12rem;}
+.icon-rpg::after {width:.38rem;height:.38rem;border:1px solid;left:.56rem;top:.56rem;transform:rotate(45deg);}
+.rpg-cover {border:1px solid #725639;border-radius:.5rem;background:linear-gradient(110deg,#3b2b20,#211916 70%);}
+.rpg-cover h1 {font-family:var(--display);font-weight:500;letter-spacing:-.045em;text-shadow:none;color:var(--ink);}

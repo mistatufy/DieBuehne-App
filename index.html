@@ -9,7 +9,7 @@
 <title>Willkommen · Die Bühne</title>
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="apple-touch-icon" href="./icons/icon-192.png">
-<link rel="stylesheet" href="./style.css">
+<link rel="stylesheet" href="./style.css?v=edel-1">
 <style>
 body[data-page="guest"] {padding-bottom:1rem;}
 #main-menu {margin-block:1rem;}
@@ -24,27 +24,27 @@ body:has(.guest-views > :is(#drinks,#menu,#service,#mein-deckel,#events,#offers,
 .guest-views:has(#drinks:target) #menu [data-menu-kind="drinks"] {display:block;}
 .view-intro {max-width:65ch;color:var(--muted);}
 </style>
-<link rel="stylesheet" href="./kneipengott.css">
+<link rel="stylesheet" href="./kneipengott.css?v=edel-1">
 </head>
 <body data-page="guest">
 <header class="mast"><a href="./" class="brand"><b aria-hidden="true">B</b><span>DIE BÜHNE<small>EVENT & MUSIK BAR</small></span></a>
 </header>
 <main id="main" class="guest-views"><a id="guest-back" class="button" href="#home">← Hauptmenü</a>
 <section id="home">
-<div class="hero"><p class="eyebrow">ZWIESEL · EVENT &amp; MUSIK BAR</p>
+<div class="hero venue-hero"><p class="eyebrow">ZWIESEL · EVENT &amp; MUSIK BAR</p>
 <h1 data-i="welcome">Willkommen<br>in der Bühne.</h1>
 <p class="view-intro">Musik, Veranstaltungen und ein Treffpunkt für einen Abend in Zwiesel.</p></div>
-<div id="main-menu" class="main-tiles" aria-label="Hauptmenü"><a class="game-tile" href="#menu"><span aria-hidden="true">🍽</span><strong>Speisekarte</strong></a>
-<a class="game-tile" href="#drinks"><span aria-hidden="true">🥤</span><strong>Getränkekarte</strong></a>
-<a class="game-tile" href="#service"><span aria-hidden="true">🔔</span><strong>Service</strong></a>
-<a class="game-tile" href="#mein-deckel"><span aria-hidden="true">🧾</span><strong>Mein Deckel</strong></a>
-<a class="game-tile" href="#reserve"><span aria-hidden="true">📅</span><strong>Reservieren</strong></a>
-<a class="game-tile" href="#events"><span aria-hidden="true">🎵</span><strong>Veranstaltungen</strong></a>
-<a class="game-tile" href="./spiele.html"><span aria-hidden="true">🎮</span><strong>Spiele</strong></a>
-<a class="game-tile" href="#meetme"><span aria-hidden="true">👋</span><strong>MeetMe</strong></a>
-<a class="game-tile" href="#offers"><span aria-hidden="true">★</span><strong>Angebote</strong></a>
-<a class="game-tile" href="#galerie"><span aria-hidden="true">▣</span><strong>Galerie</strong></a>
-<a class="game-tile" href="#info"><span aria-hidden="true">ⓘ</span><strong>Infos</strong></a></div>
+<div id="main-menu" class="main-tiles" aria-label="Hauptmenü"><a class="game-tile" href="#menu"><span class="menu-icon icon-menu" aria-hidden="true"></span><strong>Speisekarte</strong></a>
+<a class="game-tile" href="#drinks"><span class="menu-icon icon-drinks" aria-hidden="true"></span><strong>Getränkekarte</strong></a>
+<a class="game-tile" href="#service"><span class="menu-icon icon-service" aria-hidden="true"></span><strong>Service</strong></a>
+<a class="game-tile" href="#mein-deckel"><span class="menu-icon icon-deckel" aria-hidden="true"></span><strong>Mein Deckel</strong></a>
+<a class="game-tile" href="#reserve"><span class="menu-icon icon-reserve" aria-hidden="true"></span><strong>Reservieren</strong></a>
+<a class="game-tile" href="#events"><span class="menu-icon icon-events" aria-hidden="true"></span><strong>Veranstaltungen</strong></a>
+<a class="game-tile" href="./spiele.html"><span class="menu-icon icon-games" aria-hidden="true"></span><strong>Spiele</strong></a>
+<a class="game-tile" href="#meetme"><span class="menu-icon icon-meetme" aria-hidden="true"></span><strong>MeetMe</strong></a>
+<a class="game-tile" href="#offers"><span class="menu-icon icon-offers" aria-hidden="true"></span><strong>Angebote</strong></a>
+<a class="game-tile" href="#galerie"><span class="menu-icon icon-gallery" aria-hidden="true"></span><strong>Galerie</strong></a>
+<a class="game-tile" href="#info"><span class="menu-icon icon-info" aria-hidden="true"></span><strong>Infos</strong></a></div>
 </section>
 <section class="panel" id="info"><h2>Infos</h2><h3>Öffnungszeiten</h3><p id="venue-hours"></p>
 <article id="news-panel" hidden><h3 data-i="news">Neuigkeiten</h3><p id="venue-news"></p><p id="venue-promotion"></p></article></section>

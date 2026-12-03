@@ -281,3 +281,33 @@ nav a {
   border-radius: .55rem;
 }
 .venue-gallery figcaption { margin-top: .45rem; }
+/* Die Bühne visual theme */
+:root {
+  --bg:#131210;
+  --panel:#1b1916;
+  --border:#3c342b;
+  --ink:#f4eee5;
+  --muted:#c4b8aa;
+  --gold:#dcbb89;
+  --display:Georgia,"Times New Roman",serif;
+}
+body {background:radial-gradient(ellipse at 70% 0%,#221b16 0%,transparent 34rem),var(--bg);}
+.mast {padding-block:1.05rem;border-bottom:1px solid var(--border);}
+.brand {font:500 1.33rem var(--display);letter-spacing:.085em;}
+.brand b {width:2.4rem;height:2.4rem;border:1px solid #8e7554;border-radius:.2rem;background:#231e18;color:var(--gold);font:500 1.45rem var(--display);}
+.brand small {margin-top:.2rem;font-size:.57rem;letter-spacing:.16em;}
+h1,h2 {font-family:var(--display);font-weight:500;letter-spacing:-.03em;line-height:1.04;}
+h1 {font-size:clamp(2.6rem,7vw,5.6rem);}
+h2 {font-size:clamp(1.7rem,4vw,2.4rem);}
+.panel,.card {border-radius:.5rem;}
+.panel {background:var(--panel);}
+.card {background:#171512;}
+.button,button {border-color:#6b5843;border-radius:.35rem;background:#29231d;font-weight:600;}
+.button:hover,button:not(:disabled):hover {border-color:var(--gold);background:#342a21;}
+.primary,.nav-service,.primary:not(:disabled):hover {background:var(--gold);color:#1b1510;border-color:var(--gold);}
+input,textarea,select {background:#151412;border-color:#55483b;border-radius:.35rem;}
+footer {border-top:1px solid var(--border);margin-top:1.5rem;color:var(--muted);}
+.hero .eyebrow {color:#ebcfa7;font-size:.71rem;letter-spacing:.17em;}
+@media (prefers-reduced-motion:no-preference) {
+ .button,button,.game-tile {transition:background-color .18s ease,border-color .18s ease;}
+}
