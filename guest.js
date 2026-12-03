@@ -161,7 +161,17 @@ async function startSession(qr) {
    }
    if (!auth) return;
    if (code && table) {
-     try { applyTableSession(await result(db.rpc('join_table',{p_table:Number(table),p_code:code}))); }
+     try {
+       applyTableSession(await result(db.rpc('join_table',{p_table:Number(table),p_code:code})));
+       if(window.confirm('MeetMe aktivieren? Andere aktive Gäste sehen deinen Anzeigenamen und deinen Bereich erst, wenn du dich sichtbar machst.')){
+         try{
+           const pass=await result(db.rpc('meetme_make_pass'));
+           localStorage.setItem('buehne-meetme-pass',pass);
+           location.href='./meetme.html';
+           return;
+         }catch{alertText('MeetMe konnte nicht geöffnet werden.');}
+       }
+     }
      catch { qrError='invalid'; }
    }
    await refreshRequest();

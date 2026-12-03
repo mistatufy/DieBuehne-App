@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>MeetMe · Die Bühne</title>
+<link rel="stylesheet" href="./style.css">
+</head>
+<body data-page="meetme">
+<header class="mast"><a class="brand" href="./"><b aria-hidden="true">B</b><span>DIE BÜHNE<small>EVENT &amp; MUSIK BAR</small></span></a></header>
+<main>
+<h1>MeetMe</h1>
+<p id="alert" role="status"></p>
+<form id="meetme-login" class="panel" hidden>
+<label>E-Mail <input name="email" type="email" autocomplete="email" required></label>
+<button class="primary">Anmeldelink senden</button>
+</form>
+<div id="meetme-content"></div>
+</main>
+<script type="module" src="./meetme.js"></script>
+</body>
+</html>

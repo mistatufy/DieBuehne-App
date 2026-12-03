@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MeetMe-Verwaltung · Die Bühne</title>
+<link rel="stylesheet" href="./style.css">
+</head>
+<body data-page="admin">
+<header class="mast"><a class="brand" href="./admin.html"><b aria-hidden="true">B</b><span>DIE BÜHNE<small>VERWALTUNG</small></span></a></header>
+<main>
+<h1>MeetMe-Verwaltung</h1>
+<p id="alert" role="status"></p>
+<form id="login" class="panel">
+<label>E-Mail <input name="email" type="email" autocomplete="username" required></label>
+<label>Passwort <input name="password" type="password" autocomplete="current-password" required></label>
+<button class="primary">Anmelden</button>
+</form>
+<section id="secure" hidden>
+<button id="logout" type="button">Abmelden</button>
+<div id="meetme-admin"></div>
+</section>
+</main>
+<script type="module" src="./meetme-admin.js"></script>
+</body>
+</html>
