@@ -6,11 +6,41 @@
 <meta name="referrer" content="no-referrer">
 <title>MeetMe · Die Bühne</title>
 <link rel="stylesheet" href="./style.css">
+<style>
+.meetme-guide {display:grid;gap:.75rem;margin-block:1rem;}
+.meetme-guide summary {cursor:pointer;font-weight:650;}
+.meetme-guide p,.meetme-guide ol {max-width:65ch;}
+.meetme-guide li+li {margin-top:.4rem;}
+</style>
 </head>
 <body data-page="meetme">
 <header class="mast"><a class="brand" href="./"><b aria-hidden="true">B</b><span>DIE BÜHNE<small>EVENT &amp; MUSIK BAR</small></span></a></header>
 <main>
 <h1>MeetMe</h1>
+<p>Schau, wer gerade in der Bühne ist, oder mach beim Selfie-Wettbewerb mit.</p>
+
+<div class="meetme-guide">
+<details class="panel">
+<summary>Was ist MeetMe?</summary>
+<p>Mit MeetMe kannst du andere Gäste in der Bühne kennenlernen. Du entscheidest selbst, ob du sichtbar sein möchtest.</p>
+<ol>
+<li>Scanne den QR-Code am Tisch und wähle <strong>MeetMe aktivieren</strong>.</li>
+<li>Speichere unter <strong>Mein Profil</strong> deinen Anzeigenamen.</li>
+<li>Tippe unter <strong>Wer ist da?</strong> auf <strong>Sichtbar werden</strong>. Andere sichtbare Gäste sehen deinen Anzeigenamen und deinen Bereich, etwa Bar 1.</li>
+</ol>
+<p>Mit <strong>Unsichtbar werden</strong> blendest du dein Profil wieder aus. Wenn deine Tischsitzung endet, endet auch deine Sichtbarkeit.</p>
+</details>
+<details class="panel">
+<summary>Wie mache ich beim Selfie-Wettbewerb mit?</summary>
+<ol>
+<li>Speichere deinen Anzeigenamen. Wenn ein Wettbewerb läuft, tippe auf <strong>Selfie auswählen</strong> und dann auf <strong>Selfie einreichen</strong>.</li>
+<li>Das Team prüft dein Foto. Nach der Freigabe erscheint es im Wettbewerb und du bekommst <strong>10 Punkte</strong>. Diese Punkte verfallen nach 30 Tagen.</li>
+<li>Du kannst pro Wettbewerb einmal für das freigegebene Selfie eines anderen Gasts abstimmen. Wer mit seinem Foto gewinnt, erhält einen <strong>20 €-Gutschein</strong> für die Bühne.</li>
+</ol>
+<p>Reiche ein Foto von dir ein. Wenn andere Personen darauf zu sehen sind, frag sie vorher, ob sie mit der Teilnahme einverstanden sind.</p>
+</details>
+</div>
+
 <p id="alert" role="status"></p>
 <form id="meetme-login" class="panel" hidden>
 <p>Dein MeetMe-Profil bleibt auf diesem Gerät gespeichert. Mit einem Wiederherstellungscode kannst du es auf ein anderes Gerät übertragen.</p>
