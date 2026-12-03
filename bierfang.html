@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bühne Bierfang · Die Bühne</title>
+<link rel="stylesheet" href="./style.css">
+<style>
+.game { max-width:32rem; margin-inline:auto; }
+.scoreboard {display:flex;justify-content:space-between;gap:.5rem;flex-wrap:wrap;font-variant-numeric:tabular-nums;}
+#court {display:block;width:100%;height:auto;max-height:54svh;background:#201916;border-radius:1rem;border:1px solid #70553b;}
+.lanes {display:grid;grid-template-columns:repeat(3,1fr);gap:.5rem;margin-block:.6rem;}
+.lanes button {min-height:44px;}
+.lanes [aria-pressed="true"] {background:var(--gold,#ffbf65);color:#141210;}
+
+.fighters {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.5rem;margin:.5rem 0 1rem;}
+.fighters button {min-width:0;padding:.6rem .25rem;overflow-wrap:anywhere;}
+.fighters span {display:block;font-size:1.75rem;}
+.fighters [aria-pressed="true"] {border-color:var(--gold,#ffbf65);box-shadow:inset 0 0 0 1px var(--gold,#ffbf65);}
+.barkeep {display:flex;align-items:center;gap:.7rem;margin:.5rem 0;}
+.barkeep img {width:64px;height:64px;object-fit:cover;object-position:50% 25%;border-radius:.7rem;border:1px solid #70553b;}
+</style>
+</head>
+<body data-page="guest">
+<header class="mast"><a class="brand" href="./"><b aria-hidden="true">B</b><span>DIE BÜHNE<small>EVENT &amp; MUSIK BAR</small></span></a></header>
+<main class="game">
+<h1>Bühne Bierfang</h1>
+<p>Fang die Krüge mit dem Tablett. Tippe auf eine Spur oder nutze die Pfeiltasten. Nach drei verpassten Krügen endet die Runde.</p>
+<section aria-labelledby="fighter-title">
+<h2 id="fighter-title">Choose your fighter</h2>
+<div class="fighters">
+<button type="button" data-fighter="rocker" aria-pressed="true"><span aria-hidden="true">🎸</span>Rocker</button>
+<button type="button" data-fighter="dart" aria-pressed="false"><span aria-hidden="true">🎯</span>Dart-Profi</button>
+<button type="button" data-fighter="karaoke" aria-pressed="false"><span aria-hidden="true">🎤</span>Karaoke-Star</button>
+</div>
+</section>
+<div class="barkeep"><img src="./barkeeper.png" alt="Der Barkeeper mit Hut"><strong>Dein Barkeeper</strong></div>
+<div class="scoreboard">
+<span>Punkte <strong id="score">0</strong></span>
+<span>Versuche <strong id="lives">3</strong></span>
+<span>Rekord <strong id="record">0</strong></span>
+</div>
+<canvas id="court" width="360" height="420" aria-label="Spielfeld mit drei Spuren"></canvas>
+<div class="lanes" aria-label="Spur wählen">
+<button type="button" aria-pressed="false">Links</button>
+<button type="button" aria-pressed="true">Mitte</button>
+<button type="button" aria-pressed="false">Rechts</button>
+</div>
+<div class="actions">
+<button type="button" id="start" class="primary">Spiel starten</button>
+<a class="button" href="./">Zur Startseite</a>
+</div>
+<p id="status" role="status"></p>
+</main>
+<script type="module" src="./bierfang.js"></script>
+</body>
+</html>
