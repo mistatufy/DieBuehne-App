@@ -91,6 +91,9 @@ async function render(){
    card.append(label,action('Speichern',()=>rpc('meetme_set_room',{p_table:row.table,p_room:area.value})));
    rooms.append(card);
  }
+ reviews.dataset.meetmeView='reviews';
+ contest.dataset.meetmeView='contest';
+ rooms.dataset.meetmeView='rooms';
  root.replaceChildren(reviews,contest,rooms);
 }
 

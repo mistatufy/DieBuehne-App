@@ -13,7 +13,14 @@
 <style>
 #admin-tabs {display:flex;flex-wrap:wrap;gap:.45rem;margin:1rem 0;}
 #admin-tabs button[aria-selected="true"] {background:var(--gold);color:var(--bg);}
-#editors:not(:has(> [data-admin-view])) > section {display:none;}
+#admin-view > header {margin:1rem 0;}
+#admin-view-description {max-width:65ch;color:var(--muted);}
+#admin-view [hidden] {display:none!important;}
+#editors > section:not([data-admin-view]) {display:none;}
+#meetme-admin-panel > summary {display:none;}
+#meetme-admin-panel[data-view="reviews"] [data-meetme-view]:not([data-meetme-view="reviews"]),
+#meetme-admin-panel[data-view="contest"] [data-meetme-view]:not([data-meetme-view="contest"]),
+#meetme-admin-panel[data-view="rooms"] [data-meetme-view]:not([data-meetme-view="rooms"]) {display:none;}
 </style>
 </head>
 <body data-page="admin">
@@ -28,22 +35,26 @@
 </form>
 <section id="secure" hidden><button id="logout">Abmelden</button>
 <div id="admin-tabs" role="tablist" aria-label="Verwaltungsbereiche"></div>
+<div role="tabpanel" id="admin-view">
+<header><h2 id="admin-view-title"></h2><p id="admin-view-description"></p></header>
+<p id="admin-empty" hidden></p>
 <section class="panel" id="admin-qr-panel" hidden><h2>Tisch-QR-Code ausstellen</h2>
 <form id="qr">
 <label>Tischnummer <input name="table" type="number" min="1" max="999" required>
 </label>
 <label><input name="confirm" type="checkbox" required> Einen neuen Code ausstellen. Ein früherer Code und laufende Tischsitzungen verlieren ihre Gültigkeit.</label><button class="primary">QR-Code erstellen</button>
 </form><div id="qr-image"></div><p id="qr-link"></p>
-</section><details class="panel" id="meetme-admin-panel">
+</section><details class="panel" id="meetme-admin-panel" hidden>
  <summary>MeetMe-Verwaltung</summary>
  <p id="meetme-admin-status" role="status"></p>
  <div id="meetme-admin-embedded"></div>
 </details><div id="editors"></div>
+</div>
 </section>
 </main>
 <script type="module" src="./admin.js">
 </script>
-<script type="module" src="./meetme-admin.js?v=embedded-1"></script>
-<script type="module" src="./admin-tabs.js?v=1"></script>
+<script type="module" src="./meetme-admin.js?v=verwalten-2"></script>
+<script type="module" src="./admin-tabs.js?v=2"></script>
 </body>
 </html>
