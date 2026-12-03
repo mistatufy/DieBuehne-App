@@ -11,42 +11,56 @@
 <link rel="apple-touch-icon" href="./icons/icon-192.png">
 <link rel="stylesheet" href="./style.css">
 <style>
-.guest-views > :is(#menu,#service,#mein-deckel,#events,#galerie) { display:none; }
-.guest-views > :is(#menu,#service,#mein-deckel,#events,#galerie):target,
-.guest-views > #service:has(#table-orders:target) { display:block; }
-.guest-views:has(> :is(#menu,#service,#mein-deckel,#events,#galerie):target, #table-orders:target) > #home { display:none; }
-body[data-page="guest"] nav a { min-width:0; padding-inline:.35rem; font-size:clamp(.72rem,2.7vw,1rem); }
-body:not(:has(.guest-views > :is(#menu,#service,#mein-deckel,#events):target, #table-orders:target)) nav a[href="#home"],
-body:has(#menu:target) nav a[href="#menu"],
-body:has(#service:target,#table-orders:target) nav a[href="#service"],
-body:has(#mein-deckel:target) nav a[href="#mein-deckel"],
-body:has(.guest-views > #events:target) nav a[href="#events"] { background:var(--gold); color:var(--bg); }
+body[data-page="guest"] {padding-bottom:calc(7rem + env(safe-area-inset-bottom,0px));}
+.guest-views > :is(#menu,#service,#mein-deckel,#events,#offers,#reserve,#meetme,#galerie,#info) {display:none;}
+.guest-views > :is(#menu,#service,#mein-deckel,#events,#offers,#reserve,#meetme,#galerie,#info):target,
+.guest-views:has(#table-orders:target) > #mein-deckel {display:block;}
+.guest-views:has(> :is(#menu,#service,#mein-deckel,#events,#offers,#reserve,#meetme,#galerie,#info):target,#table-orders:target) > #home {display:none;}
+.view-intro {max-width:65ch;color:var(--muted);}
+#guest-nav {display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:.15rem;z-index:5;}
+#guest-nav a {min-width:0;padding:.3rem .1rem;font-size:clamp(.65rem,2.4vw,.91rem);overflow-wrap:anywhere;}
+@media (min-width:60rem){
+ body[data-page="guest"] {padding-bottom:5rem;}
+ #guest-nav {grid-template-columns:repeat(10,minmax(0,1fr));padding-inline:max(.4rem,calc((100vw - 72rem)/2));}
+}
+body:not(:has(.guest-views > :is(#menu,#service,#mein-deckel,#events,#offers,#reserve,#meetme,#galerie,#info):target,#table-orders:target)) #guest-nav a[href="#home"],
+body:has(#table-orders:target) #guest-nav a[href="#mein-deckel"],
+body:has(.guest-views > #menu:target) #guest-nav a[href="#menu"],
+body:has(.guest-views > #service:target) #guest-nav a[href="#service"],
+body:has(.guest-views > #mein-deckel:target) #guest-nav a[href="#mein-deckel"],
+body:has(.guest-views > #events:target) #guest-nav a[href="#events"],
+body:has(.guest-views > #offers:target) #guest-nav a[href="#offers"],
+body:has(.guest-views > #reserve:target) #guest-nav a[href="#reserve"],
+body:has(.guest-views > #meetme:target) #guest-nav a[href="#meetme"],
+body:has(.guest-views > #galerie:target) #guest-nav a[href="#galerie"],
+body:has(.guest-views > #info:target) #guest-nav a[href="#info"] {background:var(--gold);color:var(--bg);}
 </style>
 </head>
 <body data-page="guest">
 <header class="mast"><a href="./" class="brand"><b aria-hidden="true">B</b><span>DIE BÜHNE<small>EVENT & MUSIK BAR</small></span></a>
 </header>
 <main id="main" class="guest-views">
-<section id="home"><div class="hero"><p class="eyebrow">ZWIESEL · EVENT & MUSIK BAR</p><h1 data-i="welcome">Willkommen<br>in der Bühne.</h1><p id="venue-hours"></p><div class="actions"><a class="button primary" href="#service" data-i="call">Service rufen</a><a class="button" href="#menu" data-i="menu">Speisekarte</a><a class="button" href="./tischplan.html">Tischreservierung</a><a class="button" href="./meetme.html">MeetMe</a></div></div>
-<a class="venue-preview" href="#galerie">
-  <img src="./galerie/buehne.png" width="1671" height="941" alt="">
-  <span data-i="gallery">Galerie</span>
-</a>
-<div class="home-grid">
-<article class="panel"><h2 data-i="offer">Tagesangebot</h2><div id="offer"></div>
-</article>
-<article class="panel" id="news-panel" hidden><h2 data-i="news">Neuigkeiten</h2><p id="venue-news"></p><p id="venue-promotion"></p>
-</article></div>
+<section id="home">
+<div class="hero"><p class="eyebrow">ZWIESEL · EVENT &amp; MUSIK BAR</p>
+<h1 data-i="welcome">Willkommen<br>in der Bühne.</h1>
+<p class="view-intro">Musik, Veranstaltungen und ein Treffpunkt für einen Abend in Zwiesel.</p></div>
+<a class="venue-preview" href="#galerie"><img src="./galerie/buehne.png" width="1671" height="941" alt=""><span data-i="gallery">Galerie</span></a>
 </section>
-<article class="panel" id="events"><h2 data-i="events">Veranstaltungen</h2><p id="venue-events"></p><a class="button" href="./events.html">Veranstaltungskalender</a>
+<section class="panel" id="info"><h2>Infos</h2><h3>Öffnungszeiten</h3><p id="venue-hours"></p>
+<article id="news-panel" hidden><h3 data-i="news">Neuigkeiten</h3><p id="venue-news"></p><p id="venue-promotion"></p></article></section>
+<section class="panel" id="offers"><h2 data-i="offer">Tagesangebot</h2><p class="view-intro">Hier findest du das heutige Angebot und die nächsten Tagesangebote.</p>
+<div id="offer"></div><h3 data-i="upcoming">Weitere Tagesangebote</h3><div id="future-offers"></div></section>
+<section class="panel" id="reserve"><h2>Tischreservierung</h2><p class="view-intro">Wähle einen Tisch und sende uns deine Reservierungsanfrage.</p><a class="button primary" href="./tischplan.html">Tisch auswählen</a></section>
+<section class="panel" id="meetme"><h2>MeetMe</h2><p class="view-intro">Lerne andere Gäste kennen oder reiche ein Selfie für den Wettbewerb ein. Ob andere Gäste dich sehen, entscheidest du selbst.</p><a class="button primary" href="./meetme.html">MeetMe öffnen</a></section>
+<article class="panel" id="events"><h2 data-i="events">Veranstaltungen</h2><p class="view-intro">Entdecke die nächsten Veranstaltungen und reserviere direkt im Kalender.</p><p id="venue-events"></p><a class="button" href="./events.html">Veranstaltungskalender</a>
 </article>
-<section class="panel" id="menu"><h2 data-i="menu">Speisekarte</h2><div class="filters">
+<section class="panel" id="menu"><h2 data-i="menu">Speisekarte</h2><p class="view-intro">Wähle Speisen und Getränke. Deinen Warenkorb findest du unter Mein Deckel.</p><div class="filters">
 <label><span data-i="search">Suchen</span><input id="search" type="search">
 </label>
 <label><span data-i="category">Kategorie</span><select id="category"></select>
-</label></div><div id="items" class="menu-grid"></div><h3 data-i="upcoming">Weitere Tagesangebote</h3><div id="future-offers"></div>
+</label></div><div id="items" class="menu-grid"></div>
 </section>
-<section class="panel" id="service"><h2 data-i="tableService">Service am Tisch</h2><p id="table-state" role="status"></p>
+<section class="panel" id="service"><h2 data-i="tableService">Service am Tisch</h2><p class="view-intro">Scanne den QR-Code am Tisch, um den Service zu rufen.</p><p id="table-state" role="status"></p>
 <form id="request-form" hidden><div class="actions"><button type="button" class="primary" id="call-now" data-i="call">Service rufen</button><button type="button" id="bill" data-i="bill">Rechnung bitte</button></div><div class="filters">
 <label><span data-i="payment">Zahlungsart</span><select name="payment"></select>
 </label>
@@ -58,9 +72,9 @@ body:has(.guest-views > #events:target) nav a[href="#events"] { background:var(-
 </label><div class="actions"><button data-i="send">Anfrage senden</button></div>
 </form><p id="request-status" role="status"></p><button id="cancel" type="button" data-i="cancel" hidden>Anfrage zurückziehen</button>
 </section>
-<section id="mein-deckel" class="panel"><h2>Mein Deckel</h2><div id="deckel-content">Bitte scanne den QR-Code am Tisch.</div></section>
+<section id="mein-deckel" class="panel"><h2>Mein Deckel</h2><p class="view-intro">Hier sendest du Bestellungen, siehst den offenen Betrag und bittest um Zahlung.</p><div id="deckel-content">Bitte scanne den QR-Code am Tisch.</div></section>
 <section id="galerie" class="panel" aria-labelledby="gallery-title">
-  <h2 id="gallery-title" data-i="gallery">Galerie</h2>
+  <h2 id="gallery-title" data-i="gallery">Galerie</h2><p class="view-intro">Bilder aus der Bühne, der Bar und dem Spielbereich.</p>
   <div class="venue-gallery">
     <figure>
       <a href="./galerie/buehne.png" aria-labelledby="gallery-stage"><img src="./galerie/buehne.png" width="1671" height="941" loading="lazy" decoding="async" alt=""></a>
@@ -82,8 +96,7 @@ body:has(.guest-views > #events:target) nav a[href="#events"] { background:var(-
 <label><span class="sr">Sprache / Language</span><select id="locale"><option value="de">Deutsch</option><option value="en">English</option><option value="hu">Magyar</option><option value="cs">Čeština</option></select>
 </label>
 </footer>
-<nav aria-label="Navigation"><a href="#home" data-i="home">Home</a><a href="#menu" data-i="menu">Speisekarte</a><a href="#service" data-i="serviceShort">Service</a><a href="#mein-deckel">Mein Deckel</a><a href="#events" data-i="events">Veranstaltungen</a>
-</nav>
+<nav id="guest-nav" aria-label="Navigation"><a href="#home" data-i="home">Home</a><a href="#menu" data-i="menu">Speisekarte</a><a href="#service" data-i="serviceShort">Service</a><a href="#mein-deckel">Mein Deckel</a><a href="#events" data-i="events">Events</a><a href="#offers">Angebote</a><a href="#reserve">Reservieren</a><a href="#meetme">MeetMe</a><a href="#galerie" data-i="gallery">Galerie</a><a href="#info">Infos</a></nav>
 <script type="module" src="./guest.js?v=meetme-1">
 </script>
 </body>
