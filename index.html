@@ -14,37 +14,49 @@
 body[data-page="guest"] {padding-bottom:1rem;}
 #main-menu {margin-block:1rem;}
 #guest-back {display:none;margin-block:0 .8rem;}
-.guest-views > :is(#drinks,#menu,#service,#mein-deckel,#events,#offers,#reserve,#meetme,#galerie,#info) {display:none;}
-.guest-views > :is(#menu,#service,#mein-deckel,#events,#offers,#reserve,#meetme,#galerie,#info):target,
+.guest-views > :is(#drinks,#menu,#service,#mein-deckel,#events,#offers,#reserve,#meetme,#galerie,#info,#install) {display:none;}
+.guest-views > :is(#menu,#service,#mein-deckel,#events,#offers,#reserve,#meetme,#galerie,#info,#install):target,
 .guest-views:has(#drinks:target) > #menu,
 .guest-views:has(#table-orders:target) > #mein-deckel {display:block;}
-.guest-views:has(> :is(#drinks,#menu,#service,#mein-deckel,#events,#offers,#reserve,#meetme,#galerie,#info):target,#table-orders:target) > #home {display:none;}
-body:has(.guest-views > :is(#drinks,#menu,#service,#mein-deckel,#events,#offers,#reserve,#meetme,#galerie,#info):target,#table-orders:target) #guest-back {display:inline-flex;}
+.guest-views:has(> :is(#drinks,#menu,#service,#mein-deckel,#events,#offers,#reserve,#meetme,#galerie,#info,#install):target,#table-orders:target) > #home {display:none;}
+body:has(.guest-views > :is(#drinks,#menu,#service,#mein-deckel,#events,#offers,#reserve,#meetme,#galerie,#info,#install):target,#table-orders:target) #guest-back {display:inline-flex;}
 #menu [data-menu-kind="drinks"], .guest-views:has(#drinks:target) #menu [data-menu-kind="food"] {display:none;}
 .guest-views:has(#drinks:target) #menu [data-menu-kind="drinks"] {display:block;}
 .view-intro {max-width:65ch;color:var(--muted);}
+.guest-tools {display:flex;flex-wrap:wrap;gap:.45rem;align-items:center;margin-left:auto;}
+.guest-tools .button,.guest-tools select {min-height:44px;}
+.guest-tools label {margin:0;}
+.install-platforms {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,16rem),1fr));gap:.8rem;}
+.install-platforms article {border:1px solid #76593e;border-radius:.65rem;padding:1rem;}
+.install-platforms article h3 {margin-top:0;}
+.install-platforms li {margin-block:.35rem;}
+@media(max-width:520px){header.mast {flex-wrap:wrap;} .guest-tools {margin-left:0;}}
 </style>
 <link rel="stylesheet" href="./kneipengott.css?v=edel-1">
 </head>
 <body data-page="guest">
 <header class="mast"><a href="./" class="brand"><b aria-hidden="true">B</b><span>DIE BÜHNE<small>EVENT & MUSIK BAR</small></span></a>
-</header>
-<main id="main" class="guest-views"><a id="guest-back" class="button" href="#home">← Hauptmenü</a>
+<nav class="guest-tools" aria-label="Sprache und Installation">
+  <a class="button" href="#install" data-guest-label="install">App installieren</a>
+  <label><span class="sr" data-guest-label="language">Sprache / Language</span><select id="locale"><option value="de">Deutsch</option><option value="en">English</option><option value="hu">Magyar</option><option value="cs">Čeština</option></select>
+</label>
+</nav></header>
+<main id="main" class="guest-views"><a id="guest-back" class="button" data-guest-label="back" href="#home">← Hauptmenü</a>
 <section id="home">
 <div class="hero venue-hero"><p class="eyebrow">ZWIESEL · EVENT &amp; MUSIK BAR</p>
 <h1 data-i="welcome">Willkommen<br>in der Bühne.</h1>
-<p class="view-intro">Musik, Veranstaltungen und ein Treffpunkt für einen Abend in Zwiesel.</p></div>
-<div id="main-menu" class="main-tiles" aria-label="Hauptmenü"><a class="game-tile" href="#menu"><span class="menu-icon icon-menu" aria-hidden="true"></span><strong>Speisekarte</strong></a>
-<a class="game-tile" href="#drinks"><span class="menu-icon icon-drinks" aria-hidden="true"></span><strong>Getränkekarte</strong></a>
-<a class="game-tile" href="#service"><span class="menu-icon icon-service" aria-hidden="true"></span><strong>Service</strong></a>
-<a class="game-tile" href="#mein-deckel"><span class="menu-icon icon-deckel" aria-hidden="true"></span><strong>Mein Deckel</strong></a>
-<a class="game-tile" href="#reserve"><span class="menu-icon icon-reserve" aria-hidden="true"></span><strong>Reservieren</strong></a>
-<a class="game-tile" href="#events"><span class="menu-icon icon-events" aria-hidden="true"></span><strong>Veranstaltungen</strong></a>
-<a class="game-tile" href="./spiele.html"><span class="menu-icon icon-games" aria-hidden="true"></span><strong>Spiele</strong></a>
+<p class="view-intro" data-guest-label="intro">Musik, Veranstaltungen und ein Treffpunkt für einen Abend in Zwiesel.</p></div>
+<div id="main-menu" class="main-tiles" aria-label="Hauptmenü" data-guest-aria="menuLabel"><a class="game-tile" href="#menu"><span class="menu-icon icon-menu" aria-hidden="true"></span><strong data-guest-label="food">Speisekarte</strong></a>
+<a class="game-tile" href="#drinks"><span class="menu-icon icon-drinks" aria-hidden="true"></span><strong data-guest-label="drinks">Getränkekarte</strong></a>
+<a class="game-tile" href="#service"><span class="menu-icon icon-service" aria-hidden="true"></span><strong data-guest-label="service">Service</strong></a>
+<a class="game-tile" href="#mein-deckel"><span class="menu-icon icon-deckel" aria-hidden="true"></span><strong data-guest-label="tab">Mein Deckel</strong></a>
+<a class="game-tile" href="#reserve"><span class="menu-icon icon-reserve" aria-hidden="true"></span><strong data-guest-label="book">Reservieren</strong></a>
+<a class="game-tile" href="#events"><span class="menu-icon icon-events" aria-hidden="true"></span><strong data-guest-label="events">Veranstaltungen</strong></a>
+<a class="game-tile" href="./spiele.html"><span class="menu-icon icon-games" aria-hidden="true"></span><strong data-guest-label="games">Spiele</strong></a>
 <a class="game-tile" href="#meetme"><span class="menu-icon icon-meetme" aria-hidden="true"></span><strong>MeetMe</strong></a>
-<a class="game-tile" href="#offers"><span class="menu-icon icon-offers" aria-hidden="true"></span><strong>Angebote</strong></a>
-<a class="game-tile" href="#galerie"><span class="menu-icon icon-gallery" aria-hidden="true"></span><strong>Galerie</strong></a>
-<a class="game-tile" href="#info"><span class="menu-icon icon-info" aria-hidden="true"></span><strong>Infos</strong></a></div>
+<a class="game-tile" href="#offers"><span class="menu-icon icon-offers" aria-hidden="true"></span><strong data-guest-label="offers">Angebote</strong></a>
+<a class="game-tile" href="#galerie"><span class="menu-icon icon-gallery" aria-hidden="true"></span><strong data-guest-label="gallery">Galerie</strong></a>
+<a class="game-tile" href="#info"><span class="menu-icon icon-info" aria-hidden="true"></span><strong data-guest-label="info">Infos</strong></a></div>
 </section>
 <section class="panel" id="info"><h2>Infos</h2><h3>Öffnungszeiten</h3><p id="venue-hours"></p>
 <article id="news-panel" hidden><h3 data-i="news">Neuigkeiten</h3><p id="venue-news"></p><p id="venue-promotion"></p></article></section>
@@ -96,14 +108,49 @@ body:has(.guest-views > :is(#drinks,#menu,#service,#mein-deckel,#events,#offers,
     </figure>
   </div>
 </section>
+<section class="panel" id="install" aria-labelledby="install-title">
+  <h2 id="install-title" data-guest-label="install">App installieren</h2>
+  <p class="view-intro" id="install-help">Öffne diese Seite auf deinem Handy und füge Die Bühne zum Startbildschirm hinzu.</p>
+  <div class="install-platforms">
+    <article><h3>iPhone · Safari</h3><ol id="install-iphone"><li>Öffne Die Bühne in Safari.</li><li>Tippe auf „Teilen“.</li><li>Wähle „Zum Home-Bildschirm“. Aktiviere „Als Web-App öffnen“, falls diese Option erscheint, und tippe auf „Hinzufügen“.</li></ol></article>
+    <article><h3>Android · Chrome</h3><ol id="install-android"><li>Öffne Die Bühne in Chrome.</li><li>Tippe auf die drei Punkte und dann auf „Zum Startbildschirm hinzufügen“.</li><li>Wähle „Installieren“, wenn Chrome diese Option anzeigt.</li></ol></article>
+  </div>
+  <p id="install-languages">Die Sprache kannst du oben im Menü wechseln. Die Auswahl wird auf diesem Gerät gespeichert.</p>
+</section>
 <p id="alert" role="status"></p>
 </main>
 <footer><a href="./impressum.html">Impressum</a><a href="./datenschutz.html">Datenschutz</a>
-<label><span class="sr">Sprache / Language</span><select id="locale"><option value="de">Deutsch</option><option value="en">English</option><option value="hu">Magyar</option><option value="cs">Čeština</option></select>
-</label>
+
 </footer>
 
 <script type="module" src="./guest.js?v=karten-1">
+</script>
+<script>
+(() => {
+  const rows={"de":["Hauptmenü","← Hauptmenü","Speisekarte","Getränkekarte","Service","Mein Deckel","Reservieren","Veranstaltungen","Spiele","Angebote","Galerie","Infos","App installieren","Sprache","Musik, Veranstaltungen und ein Treffpunkt für einen Abend in Zwiesel."],"en":["Main menu","← Main menu","Food menu","Drinks menu","Table service","My tab","Book a table","Events","Games","Specials","Gallery","Info","Install app","Language","Music, events and a place to meet for an evening in Zwiesel."],"hu":["Főmenü","← Főmenü","Étlap","Itallap","Asztali kiszolgálás","Számlám","Asztalfoglalás","Események","Játékok","Ajánlatok","Galéria","Információk","App telepítése","Nyelv","Zene, programok és találkozóhely egy zwieseli estéhez."],"cs":["Hlavní nabídka","← Hlavní nabídka","Jídelní lístek","Nápojový lístek","Obsluha u stolu","Můj účet","Rezervace stolu","Akce","Hry","Nabídky","Galerie","Informace","Nainstalovat aplikaci","Jazyk","Hudba, akce a místo pro společný večer ve Zwieselu."]};
+  const keys=["menuLabel","back","food","drinks","service","tab","book","events","games","offers","gallery","info","install","language","intro"];
+  const guides={"de":{"help":"Öffne diese Seite auf deinem Handy und füge Die Bühne zum Startbildschirm hinzu.","iphone":["Öffne Die Bühne in Safari.","Tippe auf „Teilen“.","Wähle „Zum Home-Bildschirm“. Aktiviere „Als Web-App öffnen“, falls diese Option erscheint, und tippe auf „Hinzufügen“."],"android":["Öffne Die Bühne in Chrome.","Tippe auf die drei Punkte und dann auf „Zum Startbildschirm hinzufügen“.","Wähle „Installieren“, wenn Chrome diese Option anzeigt."],"languages":"Die Sprache kannst du oben im Menü wechseln. Die Auswahl wird auf diesem Gerät gespeichert."},"en":{"help":"Open this page on your phone and add Die Bühne to your home screen.","iphone":["Open Die Bühne in Safari.","Tap Share.","Select Add to Home Screen. Turn on Open as Web App if offered, then tap Add."],"android":["Open Die Bühne in Chrome.","Tap the three-dot menu, then Add to home screen.","Select Install if Chrome offers it."],"languages":"Use the language menu at the top. Your choice is saved on this device."},"hu":{"help":"Nyisd meg ezt az oldalt a telefonodon, és tedd ki a Die Bühne ikonját a kezdőképernyőre.","iphone":["Nyisd meg a Die Bühne oldalát a Safariban.","Koppints a Megosztás gombra.","Válaszd a Főképernyőhöz adás lehetőséget. Kapcsold be a Megnyitás webalkalmazásként opciót, ha megjelenik, majd koppints a Hozzáadás gombra."],"android":["Nyisd meg a Die Bühne oldalát a Chrome-ban.","A hárompontos menüben válaszd a Hozzáadás a kezdőképernyőhöz lehetőséget.","Koppints a Telepítésre, ha a Chrome felajánlja."],"languages":"Felül a nyelvválasztóban válthatsz. A választás ezen az eszközön megmarad."},"cs":{"help":"Otevřete tuto stránku v telefonu a přidejte Die Bühne na plochu.","iphone":["Otevřete Die Bühne v Safari.","Klepněte na Sdílet.","Vyberte Přidat na plochu. Pokud se zobrazí možnost Otevřít jako webovou aplikaci, zapněte ji a klepněte na Přidat."],"android":["Otevřete Die Bühne v Chromu.","V nabídce se třemi tečkami vyberte Přidat na plochu.","Pokud Chrome nabídne možnost Instalovat, vyberte ji."],"languages":"Jazyk změníte v nabídce nahoře. Vaše volba zůstane uložená v tomto zařízení."}};
+  const picker=document.getElementById('locale');
+  function apply(lang){
+    if(!Object.hasOwn(rows,lang))lang='de';
+    const text=Object.fromEntries(keys.map((key,i)=>[key,rows[lang][i]]));
+    const guide=guides[lang];
+    document.querySelectorAll('[data-guest-label]').forEach(node=>{node.textContent=text[node.dataset.guestLabel];});
+    document.querySelectorAll('[data-guest-aria]').forEach(node=>node.setAttribute('aria-label',text[node.dataset.guestAria]));
+    document.getElementById('install-help').textContent=guide.help;
+    document.getElementById('install-languages').textContent=guide.languages;
+    for(const device of ['iphone','android']){
+      const list=document.getElementById('install-'+device);
+      list.replaceChildren(...guide[device].map(step=>{const li=document.createElement('li');li.textContent=step;return li;}));
+    }
+  }
+  let initial='de';
+  try {initial=localStorage.getItem('buehne-language')||'de';}catch{}
+  apply(initial);
+  picker.addEventListener('change',()=>apply(picker.value));
+  new MutationObserver(()=>apply(document.documentElement.lang))
+    .observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
+})();
 </script>
 </body>
 </html>
