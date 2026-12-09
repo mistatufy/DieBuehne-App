@@ -103,3 +103,6 @@
 .rpg-chapter .rpg-grid button small {font-size:.85em;}
 .rpg-dicebox {display:grid;gap:.65rem;border:1px solid var(--gold);border-radius:.5rem;padding:1rem;}
 .rpg-dicebox h3 {margin:0;}
+.rpg-arena {display:grid;gap:.8rem;margin-block:1rem;padding:1rem;border:1px solid var(--gold);border-radius:.7rem;}
+.rpg-arena h2,.rpg-arena h3,.rpg-arena p {margin:0;}
+.rpg-arena progress {display:block;width:100%;margin-top:.3rem;}

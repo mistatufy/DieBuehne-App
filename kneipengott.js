@@ -36,6 +36,8 @@ function message(error){
  NOT_ENOUGH_ENERGY:'Zu wenig Energie. Alle drei Minuten kommt ein Punkt zurück.',
  NOT_ENOUGH_CASH:'Deine Credits reichen dafür nicht.',
  SCENE_CHANGED:'Die Szene hat sich geändert. Aktualisiere den Spielstand.',
+ FIGHT_ACTIVE:'Beende zuerst den Bosskampf.',
+ BOSS_LEVEL_REQUIRED:'Deine Stufe reicht für diesen Boss noch nicht.',
  ITEM_OWNED:'Das Stück hast du schon.',
  ITEM_MISSING:'Dieses Stück ist nicht in deinem Inventar.',
  QUEST_ACTIVE:'Erledige erst deinen laufenden Auftrag.',
@@ -45,7 +47,7 @@ function message(error){
 async function request(command='state',value=''){
  if(busy)return;
  busy=true;
- const mutating=['act','buy','equip','sell'].includes(command);
+ const mutating=['act','buy','equip','sell','boss_start','boss_turn','boss_leave'].includes(command);
  const nonce=mutating && retry?.command===command && retry.value===value?retry.nonce:mutating?crypto.randomUUID():null;
  const focused=document.activeElement;
  if(focused instanceof HTMLButtonElement)focused.disabled=true;
@@ -97,13 +99,47 @@ function stats(p){
  content.append(el('h2',rank),el('p','Zum nächsten Level'),bar,dl,el('p','+1 Energie alle 3 Minuten. Alle zwei Stufen steigt dein W20-Bonus bis +7. Bosskämpfe werden ab Stufe 3 und 7 freigeschaltet.'));
  return content;
 }
+function bossFight(fight){
+ const arena=el('section','','rpg-arena');
+ const health=el('div','','rpg-grid');
+ for(const [label,hp,max] of [['Du',fight.hero,fight.hero_max],['Boss',fight.foe,fight.foe_max]]){
+   const stat=el('div');
+   const meter=el('progress');
+   meter.max=max;
+   meter.value=hp;
+   meter.setAttribute('aria-label',label+' Lebenspunkte');
+   stat.append(el('strong',label+' · '+hp+'/'+max+' LP'),meter);
+   health.append(stat);
+ }
+ const warning={
+   heavy:'Der Boss holt weit aus. Eine erfolgreiche Parade ermöglicht einen Konter.',
+   guard:'Der Boss geht in Deckung. Ein Trick kann seine Deckung brechen.',
+   feint:'Der Boss täuscht an. Ein direkter Treffer verursacht 4 Schaden.'
+ };
+ arena.append(el('h2',fight.label),health,el('h3','Runde '+fight.round),el('p',warning[fight.intent]));
+ if(fight.result){
+   const r=fight.result;
+   const result=el('p','Letzte Probe · '+r.die+' + '+r.bonus+' gegen '+r.target+' · '+(r.success?'Gelungen':'Misslungen'));
+   result.setAttribute('role','status');
+   arena.append(result);
+ }
+ const moves=el('div','','rpg-grid');
+ for(const [id,label] of [['attack','Angriff würfeln'],['guard','Parade würfeln'],['trick','Trick würfeln']])
+   moves.append(button(label,()=>request('boss_turn',id)));
+ arena.append(moves,button('Kampf aufgeben',()=>{
+   if(window.confirm('Kampf aufgeben? Die eingesetzte Energie ist verbraucht.'))request('boss_leave');
+ }));
+ return arena;
+}
 function actions(p){
+ if(p.fight)return bossFight(p.fight);
  const area=el('section','','rpg-chapter');
  if(p.last_roll){
    const {die,bonus,target,success,label}=p.last_roll;
    const result=el('div','','rpg-roll '+(success?'rpg-roll-win':'rpg-roll-loss'));
    const detail=el('div');
-   detail.append(el('strong',success?'Probe bestanden':'Probe misslungen'),
+   detail.append(el('strong',p.last_roll.boss?(success?'Boss besiegt':'Bosskampf verloren'):
+      (success?'Probe bestanden':'Probe misslungen')),
       el('p',label+' · W20: '+die+' + '+bonus+' Bonus · Ziel '+target));
    result.append(el('span',die,'rpg-die'),detail);
    const recap=el('div','','rpg-recap');
@@ -125,8 +161,8 @@ function actions(p){
      render();
      root.querySelector('.rpg-dicebox button')?.focus();
    },disabled);
-   option.append(el('strong',label),el('small',energy+' Energie · Ziel '+target+
-     (boss?' · Stufe '+boss.level:'')+(locked?' erforderlich':'')));
+   option.append(el('strong',label),el('small',energy+' Energie · '+
+     (boss?'Stufe '+boss.level:'Ziel '+target)+(locked?' erforderlich':'')));
    choices.append(option);
  }
  area.append(choices);
@@ -134,8 +170,12 @@ function actions(p){
  if(selected){
    const dicebox=el('section','','rpg-dicebox');
    dicebox.append(el('h3',selected.label),
-     el('p','Ziel '+selected.target+' · '+selected.energy+' Energie für den Versuch.'),
-     button('W20 würfeln',()=>request('act',selected.id),p.energy<selected.energy),
+     el('p',selected.boss?selected.energy+' Energie für den gesamten Kampf.':
+       'Ziel '+selected.target+' · '+selected.energy+' Energie für den Versuch.'),
+     button(selected.boss?'Bosskampf starten':'W20 würfeln',()=>{
+       if(selected.boss)selectedChoice=null;
+       request(selected.boss?'boss_start':'act',selected.id);
+     },p.energy<selected.energy),
      button('Andere Entscheidung',()=>{selectedChoice=null;render();}));
    area.append(dicebox);
  }
@@ -209,7 +249,7 @@ function journal(p){
 }
 function render(){
  const p=data.player;
- if(p && data.rules_version!==2){
+ if(p && data.rules_version!==3){
    root.replaceChildren(el('p','Das Regel-Update für dieses Spiel wird noch eingerichtet.'));
    return;
  }
