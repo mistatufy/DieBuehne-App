@@ -3,10 +3,9 @@ import {settings} from './config.js';
 const root=document.querySelector('#rpg-app');
 const status=document.querySelector('#rpg-status');
 const names={karaoke:'Karaoke sabotieren',work:'Schicht übernehmen',dart:'Dart werfen',gossip:'Stammtisch belauschen',search:'Fundbüro durchwühlen',stage:'Auf die Bühne gehen',deal:'Kuriositäten handeln',duel:'Duell annehmen',quest:'Auftrag suchen',secret:'Geheimtür öffnen'};
-const cost={duel:5,quest:2,secret:6};
-const money=new Intl.NumberFormat('de-DE',{style:'currency',currency:'EUR'});
-const euros=cents=>money.format(cents/100);
-const tabs={aktionen:'Aktionen',aufgaben:'Aufgaben',ausstattung:'Ausrüstung',rangliste:'Rangliste',logbuch:'Logbuch'};
+const creditFormat=new Intl.NumberFormat('de-DE',{maximumFractionDigits:2});
+const credits=amount=>creditFormat.format(amount/100)+' Credits';
+const tabs={aktionen:'Geschichte',aufgaben:'Aufgaben',ausstattung:'Ausrüstung',rangliste:'Rangliste',logbuch:'Logbuch'};
 const ranks=['Theken-Nobody','Brezenpraktikant','Stammtischflüsterer','Dorflegende','Kneipengott'];
 let view='aktionen', data, db, busy=false, latestStory, retry;
 
@@ -35,11 +34,11 @@ function showSignIn(){
 function message(error){
  return {
  NOT_ENOUGH_ENERGY:'Zu wenig Energie. Alle drei Minuten kommt ein Punkt zurück.',
- NOT_ENOUGH_CASH:'Dein Spielgeld reicht dafür nicht.',
+ NOT_ENOUGH_CASH:'Deine Credits reichen dafür nicht.',
+ SCENE_CHANGED:'Die Szene hat sich geändert. Aktualisiere den Spielstand.',
  ITEM_OWNED:'Das Stück hast du schon.',
  ITEM_MISSING:'Dieses Stück ist nicht in deinem Inventar.',
  QUEST_ACTIVE:'Erledige erst deinen laufenden Auftrag.',
- SECRET_LOCKED:'Die Geheimtür öffnet sich ab 5 Glück.',
  MEETME_PROFILE_REQUIRED:'Speichere zuerst deinen Anzeigenamen in MeetMe.'
  }[error.message] || 'Verbindung fehlgeschlagen. Versuch es erneut.';
 }
@@ -58,11 +57,15 @@ async function request(command='state',value=''){
    if(command==='act'){
      latestStory=result.message || result.player.journal[0];
    }
-   status.textContent=command==='act'?(latestStory || ''):result.message || '';
+   status.textContent=command==='act'?'':result.message || '';
    data=result;
    render();
  }catch(error){
    if(error.message==='MEETME_PROFILE_REQUIRED')showSignIn();
+   else if(error.message==='SCENE_CHANGED'){
+     busy=false;
+     await request();
+   }
    else{
      if(mutating && !error.code)retry={command,value,nonce};
      status.textContent=message(error);
@@ -78,7 +81,7 @@ function stats(p){
  const capacity=Math.min(60,30+(level-1)*2);
  const dl=el('dl','','rpg-stats');
  for(const [name,value] of [
-   ['Level',level],['XP',p.xp],['Energie',p.energy+' / '+capacity],['Spielgeld',euros(p.cash)],
+   ['Level',level],['XP',p.xp],['Energie',p.energy+' / '+capacity],['Guthaben',credits(p.cash)],
    ['Glück',p.luck],['Charisma',p.charisma],['Ansehen',p.respect]
  ]){
    const item=el('div');
@@ -94,25 +97,44 @@ function stats(p){
  return content;
 }
 function actions(p){
- const area=el('div');
- if(latestStory || p.journal[0])area.append(el('p',latestStory || p.journal[0],'rpg-story'));
- const grid=el('div','','rpg-grid');
- for(const [id,title] of Object.entries(names)){
-   if(id==='quest' || (id==='secret' && p.luck<5))continue;
-   grid.append(button(title+' · '+(cost[id]||3)+' Energie',()=>request('act',id)));
+ const area=el('section','','rpg-chapter');
+ if(p.last_roll){
+   const {die,bonus,target,success,label}=p.last_roll;
+   const result=el('div','','rpg-roll '+(success?'rpg-roll-win':'rpg-roll-loss'));
+   const detail=el('div');
+   detail.append(el('strong',success?'Probe bestanden':'Probe misslungen'),
+      el('p',label+' · W20: '+die+' + '+bonus+' Bonus · Ziel '+target));
+   result.append(el('span',die,'rpg-die'),detail);
+   const recap=el('div','','rpg-recap');
+   recap.setAttribute('role','status');
+   recap.append(result,el('p',p.last_roll.story || latestStory || p.journal[0] || '','rpg-story'));
+   area.append(recap);
  }
- area.append(grid);
+ const scene=data.scene;
+ area.append(el('h2',scene.title),el('p',scene.story));
+ const choices=el('div','','rpg-grid');
+ let available=0;
+ for(const {id,label,energy,target} of scene.choices){
+   if(id==='quest' && p.quest)continue;
+   const disabled=p.energy<energy;
+   if(!disabled)available++;
+   const option=button('',()=>request('act',id),disabled);
+   option.append(el('strong',label),el('small',energy+' Energie · Ziel '+target));
+   choices.append(option);
+ }
+ area.append(choices);
+ if(!available)area.append(el('p','Verschnaufpause. Alle drei Minuten kommt ein Energiepunkt zurück.'));
  return area;
 }
 function tasks(p){
  const area=el('div');
  area.append(el('h3','Tagesaufgabe'),el('p',names[data.daily_target]+' · '+p.daily_progress+'/3'));
- area.append(el('p',p.daily_progress===3?'Abgeschlossen. Morgen gibt es eine neue Aufgabe.':'Belohnung: 25 XP und '+euros(350)+' Spielgeld.'));
+ area.append(el('p',p.daily_progress===3?'Abgeschlossen. Morgen gibt es eine neue Aufgabe.':'Belohnung: 25 XP und '+credits(180)+'.'));
  area.append(el('h3','Auftrag'));
  if(p.quest){
    area.append(el('p',p.quest.story),el('p',names[p.quest.target]+' · '+p.quest.progress+'/'+p.quest.goal),
-      button(names[p.quest.target],()=>request('act',p.quest.target)));
- }else area.append(button('Zufälligen Auftrag suchen · 2 Energie',()=>request('act','quest')));
+      el('p','Erfolgreiche Proben in der Geschichte zählen für deinen Auftrag.'));
+ }else area.append(el('p','Neue Aufträge tauchen in der Geschichte auf.'));
  return area;
 }
 function equipment(p){
@@ -129,7 +151,7 @@ function equipment(p){
      const equipped=p.equipped===g.id;
      card.append(el('h4',g.title),el('p',g.rarity+' · Schutz +'+g.defense+' · Glück +'+g.luck+' · Charisma +'+g.charisma));
      card.append(own?button(equipped?'Ablegen':'Anlegen',()=>request('equip',equipped?'':g.id)):
-       button('Kaufen · '+euros(g.price),()=>request('buy',g.id),p.cash<g.price));
+       button('Kaufen · '+credits(g.price),()=>request('buy',g.id),p.cash<g.price));
      area.append(card);
    }
  }
@@ -160,9 +182,13 @@ function journal(p){
 }
 function render(){
  const p=data.player;
+ if(p && data.rules_version!==2){
+   root.replaceChildren(el('p','Das Regel-Update für dieses Spiel wird noch eingerichtet.'));
+   return;
+ }
  if(!p){
-   root.replaceChildren(el('p','Du hast 5 € Spielgeld und null Ansehen. Dein Anzeigename aus MeetMe erscheint in der Spielrangliste.'),
-     el('p','Spielgeld und XP gehören nur zum Spiel.'),button('Charakter erstellen',()=>request('start')));
+   root.replaceChildren(el('p','Du hast 5 Credits und null Ansehen. Dein Anzeigename aus MeetMe erscheint in der Spielrangliste.'),
+     el('p','Credits und XP gehören nur zum Spiel.'),button('Charakter erstellen',()=>request('start')));
    return;
  }
  const menu=el('div','','rpg-tabs');
