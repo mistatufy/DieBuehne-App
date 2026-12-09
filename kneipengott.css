@@ -108,27 +108,18 @@
 .rpg-arena progress {display:block;width:100%;margin-top:.3rem;}
 
 .rpg-art {
-  display:block;
-  width:clamp(4rem,20vw,7.5rem);
-  aspect-ratio:1;
-  flex:none;
-  border:1px solid #725639;
-  border-radius:.6rem;
-  background:#160e0a url("./kneipengott-art.png") 0 0 / 300% 300% no-repeat;
+ display:block;
+ width:clamp(4rem,20vw,7.5rem);
+ aspect-ratio:1;
+ border:1px solid #725639;
+ border-radius:.6rem;
+ background:#160e0a url("./kneipengott-art.png") 0 0 / 300% 300% no-repeat;
 }
 .rpg-boss-art {
-  width:clamp(5rem,25vw,10rem);
-  background-image:url("./kneipengott-boss-art.png");
-  background-size:200% 200%;
+ width:clamp(5rem,25vw,10rem);
+ background-image:url("./kneipengott-boss-art.png");
+ background-size:200% 200%;
 }
-.rpg-identity,.rpg-item-info {
-  display:flex;
-  align-items:center;
-  gap:.8rem;
-  margin-bottom:.75rem;
-}
-.rpg-identity > div {flex:1;min-width:0;}
-.rpg-identity progress {max-width:100%;}
-.rpg-item-info .rpg-art {width:clamp(3.5rem,15vw,5.25rem);}
-.rpg-item-info h4,.rpg-item-info p {margin:0;}
-.rpg-item-info p {margin-top:.3rem;}
+.rpg-level-tasks {display:grid;gap:.65rem;list-style:none;padding:0;}
+.rpg-level-tasks li {padding:.8rem;border:1px solid #725639;border-radius:.5rem;}
+.rpg-level-tasks p {margin:.3rem 0;}

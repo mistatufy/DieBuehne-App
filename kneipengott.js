@@ -7,8 +7,6 @@ const creditFormat=new Intl.NumberFormat('de-DE',{maximumFractionDigits:2});
 const credits=amount=>creditFormat.format(amount/100)+' Credits';
 const tabs={aktionen:'Geschichte',aufgaben:'Aufgaben',ausstattung:'Ausrüstung',rangliste:'Rangliste',logbuch:'Logbuch'};
 const ranks=['Theken-Nobody','Brezenpraktikant','Stammtischflüsterer','Dorflegende','Kneipengott'];
-const artSlots=['portrait','deckel','schurz','hut','kelle','haumich','diamant','hose','rolla'];
-const bossSlots=['diamant','rolla'];
 let view='aktionen', data, db, busy=false, latestStory, retry, selectedChoice;
 
 function el(tag,text='',className=''){
@@ -17,12 +15,12 @@ function el(tag,text='',className=''){
  if(className)e.className=className;
  return e;
 }
-function illustration(id, boss=false){
- const slot=(boss?bossSlots:artSlots).indexOf(id);
+function portrait(id, boss=false){
+ const ids=boss?['diamant','rolla']:['portrait','deckel','schurz','hut','kelle','haumich','diamant','hose','rolla'];
+ const slot=ids.indexOf(id);
  if(slot<0)return null;
  const art=el('span','',boss?'rpg-art rpg-boss-art':'rpg-art');
- art.style.backgroundPosition=boss?`${slot*100}% 0`:
-   `${slot%3*50}% ${Math.floor(slot/3)*50}%`;
+ art.style.backgroundPosition=boss?(slot*100)+'% 0':(slot%3*50)+'% '+(Math.floor(slot/3)*50)+'%';
  art.setAttribute('aria-hidden','true');
  return art;
 }
@@ -107,11 +105,7 @@ function stats(p){
  bar.max=100;
  bar.value=p.xp%100;
  bar.setAttribute('aria-label','Fortschritt zum nächsten Level');
- const identity=el('div','','rpg-identity');
- const progress=el('div');
- progress.append(el('h2',rank),el('p','Zum nächsten Level'),bar);
- identity.append(illustration('portrait'),progress);
- content.append(identity,dl,el('p','+1 Energie alle 3 Minuten. Alle zwei Stufen steigt dein W20-Bonus bis +7. Bosskämpfe werden ab Stufe 3, 7, 10 und 14 freigeschaltet.'));
+ content.append(portrait('portrait'),el('h2',rank),el('p','Zum nächsten Level'),bar,dl,el('p','+1 Energie alle 3 Minuten. Alle zwei Stufen steigt dein W20-Bonus bis +7. Bosskämpfe werden ab Stufe 3, 7, 10 und 14 freigeschaltet.'));
  return content;
 }
 function bossFight(fight){
@@ -131,12 +125,9 @@ function bossFight(fight){
    guard:'Der Boss geht in Deckung. Ein Trick kann seine Deckung brechen.',
    feint:'Der Boss täuscht an. Ein direkter Treffer verursacht 4 Schaden.'
  };
- const boss=data.scene.choices.find(choice=>choice.boss)?.boss;
- const heading=el('div','','rpg-identity');
- const portrait=illustration(boss?.loot,true);
- if(portrait)heading.append(portrait);
- heading.append(el('h2',fight.label));
- arena.append(heading,health,el('h3','Runde '+fight.round),el('p',warning[fight.intent]));
+ const bossArt=portrait(data.scene.choices.find(choice=>choice.boss)?.boss?.loot,true);
+ if(bossArt)arena.append(bossArt);
+ arena.append(el('h2',fight.label),health,el('h3','Runde '+fight.round),el('p',warning[fight.intent]));
  if(fight.result){
    const r=fight.result;
    const result=el('p','Letzte Probe · '+r.die+' + '+r.bonus+' gegen '+r.target+' · '+(r.success?'Gelungen':'Misslungen'));
@@ -189,8 +180,8 @@ function actions(p){
  const selected=selectedChoice?.scene===scene.title && scene.choices.find(choice=>choice.id===selectedChoice.id);
  if(selected){
    const dicebox=el('section','','rpg-dicebox');
-   const portrait=illustration(selected.boss?.loot,true);
-   if(portrait)dicebox.append(portrait);
+   const bossArt=portrait(selected.boss?.loot,true);
+   if(bossArt)dicebox.append(bossArt);
    dicebox.append(el('h3',selected.label),
      el('p',selected.boss?selected.energy+' Energie für den gesamten Kampf.':
        'Ziel '+selected.target+' · '+selected.energy+' Energie für den Versuch.'),
@@ -206,6 +197,24 @@ function actions(p){
 }
 function tasks(p){
  const area=el('div');
+ const board=data.level_task_board;
+ if(board){
+   area.append(el('h3','Stufenaufgaben · Stufe '+board.level));
+   if(board.tasks.length){
+     const list=el('ul','','rpg-level-tasks');
+     for(const task of board.tasks){
+       const entry=el('li');
+       entry.append(el('strong',task.title),
+         el('p',names[task.action]+' · '+task.progress+'/'+task.goal+' erfolgreiche Proben'),
+         el('small',task.progress>=task.goal?'Abgeschlossen · Belohnung erhalten':
+           'Belohnung · '+task.xp+' XP und '+credits(task.credits)));
+       list.append(entry);
+     }
+     area.append(list,el('p','Spiele die Geschichte weiter. Die passende erfolgreiche Probe zählt automatisch.'));
+   }else{
+     area.append(el('p','Deine bisherigen Stufenaufgaben sind erledigt. Die nächsten öffnen sich auf Stufe '+board.level+'.'));
+   }
+ }
  area.append(el('h3','Tagesaufgabe'),el('p',names[data.daily_target]+' · '+p.daily_progress+'/3'));
  area.append(el('p',p.daily_progress===3?'Abgeschlossen. Morgen gibt es eine neue Aufgabe.':'Belohnung: 25 XP und '+credits(180)+'.'));
  area.append(el('h3','Auftrag'));
@@ -227,13 +236,9 @@ function equipment(p){
      const card=el('article','','card');
      const own=p.inventory.includes(g.id);
      const equipped=p.equipped===g.id;
-     const item=el('div','','rpg-item-info');
-     const art=illustration(g.id);
-     if(art)item.append(art);
-     const description=el('div');
-     description.append(el('h4',g.title),el('p',g.rarity+' · Schutz +'+g.defense+' · Glück +'+g.luck+' · Charisma +'+g.charisma));
-     item.append(description);
-     card.append(item);
+     const itemArt=portrait(g.id);
+     if(itemArt)card.append(itemArt);
+     card.append(el('h4',g.title),el('p',g.rarity+' · Schutz +'+g.defense+' · Glück +'+g.luck+' · Charisma +'+g.charisma));
      card.append(own?button(equipped?'Ablegen':'Anlegen',()=>request('equip',equipped?'':g.id)):
        button('Kaufen · '+credits(g.price),()=>request('buy',g.id),p.cash<g.price));
      if(own){
@@ -282,7 +287,7 @@ function render(){
    return;
  }
  if(!p){
-   root.replaceChildren(illustration('portrait'),el('p','Du hast 5 Credits und null Ansehen. Dein Anzeigename aus MeetMe erscheint in der Spielrangliste.'),
+   root.replaceChildren(portrait('portrait'),el('p','Du hast 5 Credits und null Ansehen. Dein Anzeigename aus MeetMe erscheint in der Spielrangliste.'),
      el('p','Credits und XP gehören nur zum Spiel.'),button('Charakter erstellen',()=>request('start')));
    return;
  }
@@ -313,5 +318,4 @@ try{
 }catch{
  root.replaceChildren(el('p','Das Spiel konnte nicht geladen werden.'),button('Neu laden',()=>location.reload()));
 }
-
 
