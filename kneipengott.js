@@ -121,9 +121,9 @@ function bossFight(fight){
    health.append(stat);
  }
  const warning={
-   heavy:'Der Boss holt weit aus. Eine erfolgreiche Parade ermöglicht einen Konter.',
-   guard:'Der Boss geht in Deckung. Ein Trick kann seine Deckung brechen.',
-   feint:'Der Boss täuscht an. Ein direkter Treffer verursacht 4 Schaden.'
+   heavy:'Der Boss stellt beide Füße fest auf den Boden und hebt die Arme.',
+   guard:'Der Boss zieht die Ellenbogen dicht an den Körper.',
+   feint:'Der Boss schaut nach rechts. Sein linker Fuß rutscht vor.'
  };
  const bossArt=portrait(data.scene.choices.find(choice=>choice.boss)?.boss?.loot,true);
  if(bossArt)arena.append(bossArt);
