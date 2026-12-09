@@ -7,6 +7,7 @@ const creditFormat=new Intl.NumberFormat('de-DE',{maximumFractionDigits:2});
 const credits=amount=>creditFormat.format(amount/100)+' Credits';
 const tabs={aktionen:'Geschichte',aufgaben:'Aufgaben',ausstattung:'Ausrüstung',rangliste:'Rangliste',logbuch:'Logbuch'};
 const ranks=['Theken-Nobody','Brezenpraktikant','Stammtischflüsterer','Dorflegende','Kneipengott'];
+const artSlots=['portrait','deckel','schurz','hut','kelle','haumich','diamant','hose','rolla'];
 let view='aktionen', data, db, busy=false, latestStory, retry, selectedChoice;
 
 function el(tag,text='',className=''){
@@ -14,6 +15,14 @@ function el(tag,text='',className=''){
  e.textContent=text;
  if(className)e.className=className;
  return e;
+}
+function illustration(id){
+ const slot=artSlots.indexOf(id);
+ if(slot<0)return null;
+ const art=el('span','','rpg-art');
+ art.style.backgroundPosition=`${slot%3*50}% ${Math.floor(slot/3)*50}%`;
+ art.setAttribute('aria-hidden','true');
+ return art;
 }
 function button(label,run,disabled=false){
  const e=el('button',label);
@@ -96,7 +105,11 @@ function stats(p){
  bar.max=100;
  bar.value=p.xp%100;
  bar.setAttribute('aria-label','Fortschritt zum nächsten Level');
- content.append(el('h2',rank),el('p','Zum nächsten Level'),bar,dl,el('p','+1 Energie alle 3 Minuten. Alle zwei Stufen steigt dein W20-Bonus bis +7. Bosskämpfe werden ab Stufe 3 und 7 freigeschaltet.'));
+ const identity=el('div','','rpg-identity');
+ const progress=el('div');
+ progress.append(el('h2',rank),el('p','Zum nächsten Level'),bar);
+ identity.append(illustration('portrait'),progress);
+ content.append(identity,dl,el('p','+1 Energie alle 3 Minuten. Alle zwei Stufen steigt dein W20-Bonus bis +7. Bosskämpfe werden ab Stufe 3 und 7 freigeschaltet.'));
  return content;
 }
 function bossFight(fight){
@@ -205,7 +218,13 @@ function equipment(p){
      const card=el('article','','card');
      const own=p.inventory.includes(g.id);
      const equipped=p.equipped===g.id;
-     card.append(el('h4',g.title),el('p',g.rarity+' · Schutz +'+g.defense+' · Glück +'+g.luck+' · Charisma +'+g.charisma));
+     const item=el('div','','rpg-item-info');
+     const art=illustration(g.id);
+     if(art)item.append(art);
+     const description=el('div');
+     description.append(el('h4',g.title),el('p',g.rarity+' · Schutz +'+g.defense+' · Glück +'+g.luck+' · Charisma +'+g.charisma));
+     item.append(description);
+     card.append(item);
      card.append(own?button(equipped?'Ablegen':'Anlegen',()=>request('equip',equipped?'':g.id)):
        button('Kaufen · '+credits(g.price),()=>request('buy',g.id),p.cash<g.price));
      if(own){
@@ -254,7 +273,7 @@ function render(){
    return;
  }
  if(!p){
-   root.replaceChildren(el('p','Du hast 5 Credits und null Ansehen. Dein Anzeigename aus MeetMe erscheint in der Spielrangliste.'),
+   root.replaceChildren(illustration('portrait'),el('p','Du hast 5 Credits und null Ansehen. Dein Anzeigename aus MeetMe erscheint in der Spielrangliste.'),
      el('p','Credits und XP gehören nur zum Spiel.'),button('Charakter erstellen',()=>request('start')));
    return;
  }
