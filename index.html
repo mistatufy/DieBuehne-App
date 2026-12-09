@@ -31,6 +31,14 @@ body:has(.guest-views > :is(#drinks,#menu,#service,#mein-deckel,#events,#offers,
 .install-platforms article h3 {margin-top:0;}
 .install-platforms li {margin-block:.35rem;}
 @media(max-width:520px){header.mast {flex-wrap:wrap;} .guest-tools {margin-left:0;}}
+.gallery-tile small {font-size:.76em;color:var(--gold,#dcbb89);line-height:1.2;}
+.hall-promo {display:flex;align-items:center;justify-content:space-between;gap:1rem;margin:1.15rem 0 1.6rem;padding:clamp(1rem,5vw,2.1rem);min-height:110px;border:1px solid #fff0cb;border-radius:.85rem;color:#21160f;background:linear-gradient(115deg,#ffd995,#e6a759);box-shadow:0 .55rem 1.6rem #0005;text-decoration:none;}
+.hall-promo:hover {background:#ffe0a6;color:#21160f;}
+.hall-promo:focus-visible {outline:3px solid #ffe6b5;outline-offset:4px;}
+.hall-promo strong,.hall-promo small {display:block;}
+.hall-promo strong {font-size:clamp(1.65rem,6vw,2.5rem);line-height:1.08;}
+.hall-promo small {margin-top:.35rem;font-size:1rem;font-weight:650;}
+.hall-promo-arrow {display:grid;place-items:center;flex:0 0 2.7rem;height:2.7rem;border:1px solid #21160f90;border-radius:50%;font-size:1.35rem;}
 </style>
 <link rel="stylesheet" href="./kneipengott.css?v=edel-1">
 </head>
@@ -55,7 +63,7 @@ body:has(.guest-views > :is(#drinks,#menu,#service,#mein-deckel,#events,#offers,
 <a class="game-tile" href="./spiele.html"><span class="menu-icon icon-games" aria-hidden="true"></span><strong data-guest-label="games">Spiele</strong></a>
 <a class="game-tile" href="#meetme"><span class="menu-icon icon-meetme" aria-hidden="true"></span><strong>MeetMe</strong></a>
 <a class="game-tile" href="#offers"><span class="menu-icon icon-offers" aria-hidden="true"></span><strong data-guest-label="offers">Angebote</strong></a>
-<a class="game-tile" href="#galerie"><span class="menu-icon icon-gallery" aria-hidden="true"></span><strong data-guest-label="gallery">Galerie</strong></a>
+<a class="game-tile gallery-tile" href="#galerie"><span class="menu-icon icon-gallery" aria-hidden="true"></span><strong data-guest-label="gallery">Galerie</strong><small>Hall of Fame</small></a>
 <a class="game-tile" href="#info"><span class="menu-icon icon-info" aria-hidden="true"></span><strong data-guest-label="info">Infos</strong></a></div>
 </section>
 <section class="panel" id="info"><h2>Infos</h2><h3>Öffnungszeiten</h3><p id="venue-hours"></p>
@@ -92,7 +100,7 @@ body:has(.guest-views > :is(#drinks,#menu,#service,#mein-deckel,#events,#offers,
 <section id="mein-deckel" class="panel"><h2>Mein Deckel</h2><p class="view-intro">Hier sendest du Bestellungen, siehst den offenen Betrag und bittest um Zahlung.</p><div id="deckel-content">Bitte scanne den QR-Code am Tisch.</div></section>
 <section id="galerie" class="panel" aria-labelledby="gallery-title">
   <h2 id="gallery-title" data-i="gallery">Galerie</h2><p class="view-intro">Bilder aus der Bühne, der Bar und dem Spielbereich.</p>
-  <a class="button" href="./hall-of-fame.html">Hall of Fame</a>
+  <a class="hall-promo" href="./hall-of-fame.html"><span><strong>Hall of Fame</strong><small id="hall-promo-label">Fotos ansehen</small></span><span class="hall-promo-arrow" aria-hidden="true">→</span></a>
   <div class="venue-gallery">
     <figure>
       <a href="./galerie/buehne.png" aria-labelledby="gallery-stage"><img src="./galerie/buehne.png" width="1671" height="941" loading="lazy" decoding="async" alt=""></a>
@@ -135,6 +143,7 @@ body:has(.guest-views > :is(#drinks,#menu,#service,#mein-deckel,#events,#offers,
     if(!Object.hasOwn(rows,lang))lang='de';
     const text=Object.fromEntries(keys.map((key,i)=>[key,rows[lang][i]]));
     const guide=guides[lang];
+    document.getElementById('hall-promo-label').textContent={de:'Fotos ansehen',en:'View photos',hu:'Fotók megtekintése',cs:'Zobrazit fotografie'}[lang];
     document.querySelectorAll('[data-guest-label]').forEach(node=>{node.textContent=text[node.dataset.guestLabel];});
     document.querySelectorAll('[data-guest-aria]').forEach(node=>node.setAttribute('aria-label',text[node.dataset.guestAria]));
     document.getElementById('install-help').textContent=guide.help;
