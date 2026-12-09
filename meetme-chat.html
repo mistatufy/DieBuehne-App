@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>Bar-Chat · Die Bühne</title>
+<link rel="stylesheet" href="./style.css?v=edel-1">
+<link rel="stylesheet" href="./kneipengott.css?v=edel-1">
+<style>
+.bar-chat {max-width:45rem;margin:auto;}
+.bar-chat header p {margin-block:.5rem 1rem;}
+.bar-chat-log {list-style:none;padding:.75rem;margin:.75rem 0;max-height:min(50vh,30rem);min-height:8rem;overflow:auto;background:#181513;border:1px solid #6f563d;border-radius:.65rem;}
+.bar-chat-log li {max-width:85%;overflow-wrap:anywhere;width:fit-content;padding:.55rem .75rem;margin:.4rem 0;border-radius:.55rem;background:#30261f;}
+.bar-chat-log li[data-own=true] {margin-left:auto;background:#493421;}
+.bar-chat-log time {padding-left:.6rem;font-size:.8rem;color:#debd9b;}
+.bar-chat-log p {margin:.2rem 0 0;}
+.bar-chat-form label,.bar-chat-form textarea {display:block;width:100%;}
+.bar-chat-form textarea {margin:.35rem 0 .6rem;}
+.bar-chat-form button {min-height:44px;}
+</style>
+</head>
+<body>
+<header class="mast"><a class="brand" href="./#meetme"><b aria-hidden="true">←</b><span>MEETME<small>DIE BÜHNE</small></span></a></header>
+<main class="bar-chat">
+  <section class="panel">
+    <header>
+      <h1>Bar-Chat</h1>
+      <p>Hier können Gäste mit aktivem Tisch-QR-Zugang unter ihrem MeetMe-Namen schreiben.</p>
+    </header>
+    <p id="chat-status" role="status">Chat wird geladen …</p>
+    <a id="chat-profile-link" class="button" href="./meetme.html" hidden>MeetMe-Profil öffnen</a>
+    <ol id="chat-log" class="bar-chat-log" aria-label="Nachrichten" tabindex="0" hidden></ol>
+    <form class="bar-chat-form" id="chat-form" hidden>
+      <label for="chat-message">Nachricht</label>
+      <textarea id="chat-message" maxlength="300" rows="2" required></textarea>
+      <button id="chat-send" type="submit">Senden</button>
+    </form>
+  </section>
+</main>
+<script type="module" src="./meetme-chat.js?v=1"></script>
+</body>
+</html>
