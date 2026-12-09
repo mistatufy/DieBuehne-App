@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Allrad Jens · Die Bühne</title>
-<link rel="stylesheet" href="./allrad-jenz.css?v=jens-2">
+<link rel="stylesheet" href="./allrad-jenz.css?v=waldtour-3">
 </head>
 <body>
 <main>
@@ -16,19 +16,23 @@
     </label>
   </header>
   <section class="course" aria-label="Rollator-Rennen">
-    <div class="score"><span id="time">0,00 s</span><span id="tokens">0 Pfandmarken</span><span id="record"></span></div>
+    <div class="score"><strong id="stage"></strong><span id="time">0,00 s</span><span id="tokens">0 Pfandmarken</span><span id="record"></span></div>
+    <progress id="distance" max="100" value="0" aria-label="Streckenfortschritt"></progress>
     <canvas id="course" width="960" height="420" aria-label="Seitenansicht von Jens und der Rennstrecke"></canvas>
     <div class="overlay" id="overlay">
       <h2 id="status" role="status">Bereit zum Abheben?</h2>
-      <button id="restart">Losfahren</button>
+      <div class="run-actions">
+        <button id="restart">Losfahren</button>
+        <button id="full-restart" hidden>Von vorn starten</button>
+      </div>
     </div>
   </section>
   <div class="controls" aria-label="Rollator steuern">
     <button id="back" aria-label="Nach hinten lehnen">← Zurücklehnen</button>
     <button id="forward" aria-label="Nach vorne lehnen">Vorlehnen →</button>
   </div>
-  <p>Jens rollt von selbst. Halte ← oder → gedrückt, um den Rollator in der Luft zu kippen. Richte beim Landen die Räder am Hang aus. R startet neu.</p>
+  <p>Jens rollt von selbst. Halte ← oder → gedrückt, um den Rollator in der Luft zu kippen. Die Fähnchen markieren Kontrollpunkte. R startet die Strecke von vorn.</p>
 </main>
-<script type="module" src="./allrad-jenz.js?v=jens-2"></script>
+<script type="module" src="./allrad-jenz.js?v=waldtour-3"></script>
 </body>
 </html>

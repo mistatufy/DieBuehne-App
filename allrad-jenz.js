@@ -1,8 +1,34 @@
 // Coordinates use pixels and seconds. Positive angles point the front wheel down.
+const sectors={
+ hof:['Hinterhof',[320,320,290,210,335,327,260,197,330,320,320]],
+ tor:['Altes Stadttor',[320,320,292,238,353,366,281,210,297,320,320]],
+ bahn:['Altes Bahndepot',[320,320,300,203,345,369,285,182,353,320,320]],
+ wald:['Fichtenwald',[320,320,266,205,276,361,310,238,307,320,320]],
+ viadukt:['Viadukt',[320,320,318,242,159,273,330,208,345,320,320]],
+ kies:['Kiesgrube',[320,320,352,278,190,362,288,195,325,320,320]],
+ stern:['Sternwarte',[320,320,272,153,305,266,215,154,296,320,320]],
+ kamm:['Bergkamm',[320,320,318,250,146,295,317,168,350,320,320]],
+ ziel:['Wirtshausplatz',[320,320,301,218,341,345,275,208,300,320,320]]
+};
+function route(name,speed,spacing,stages){
+ const length=spacing*10;
+ const ground=[],tokens=[],checkpoints=[];
+ for(const [stage,key] of stages.entries()){
+   const [label,heights]=sectors[key];
+   const start=stage*length;
+   checkpoints.push({start,label});
+   for(const [i,height] of heights.entries()){
+     if(stage===0||i>0)ground.push([start+i*spacing,height]);
+     if(i>2&&i<heights.length-2&&height>heights[i-1]+40)tokens.push(start+(i-.35)*spacing);
+   }
+   tokens.push(start+9.4*spacing);
+ }
+ return {name,speed,ground,tokens,checkpoints};
+}
 export const tracks=[
- {name:'Der Hinterhof', speed:225, ground:[[0,322],[300,322],[500,284],[650,209],[810,334],[1050,331],[1240,260],[1400,210],[1590,325],[2020,325]], tokens:[720,1520,1840]},
- {name:'Gleis minus eins',speed:260, ground:[[0,320],[240,320],[440,290],[575,214],[760,344],[930,365],[1150,310],[1290,205],[1500,332],[1720,352],[1900,295],[2050,210],[2270,318],[2490,318]], tokens:[668,1390,2160,2380]},
- {name:'Der Gipfel am Stammtisch',speed:290, ground:[[0,335],[230,335],[425,240],[560,168],[755,315],[955,310],[1125,260],[1240,180],[1490,335],[1600,345],[1800,251],[1930,166],[2195,315],[2350,315],[2500,258],[2640,170],[2910,300],[3180,300]], tokens:[675,1370,2040,2770,3060]}
+ route('Der Hinterhof',225,190,['hof','tor','wald','kies','viadukt','ziel']),
+ route('Gleis minus eins',255,195,['bahn','viadukt','kies','tor','stern','wald','ziel']),
+ route('Der Gipfel am Stammtisch',280,201,['wald','kamm','stern','bahn','viadukt','kies','kamm','ziel'])
 ];
 const radius=23;
 const gravity=970;
@@ -17,7 +43,12 @@ export function terrain(track,x){
 }
 export function newRun(track){
  return {track,x:84,y:terrain(track,84).height-radius,vy:0,angle:0,spin:0,air:false,
-   time:0,marks:new Set(),result:null};
+   time:0,marks:new Set(),result:null,stage:0,retries:0};
+}
+export function resumeRun(run){
+ const x=run.track.checkpoints[run.stage].start+84;
+ Object.assign(run,{x,y:terrain(run.track,x).height-radius,vy:0,angle:0,spin:0,air:false,
+   result:null,time:run.time+3,retries:run.retries+1});
 }
 export function step(run,lean,dt){
  if(run.result)return;
@@ -35,7 +66,7 @@ export function step(run,lean,dt){
    run.spin=(run.spin+lean*9*dt)*Math.exp(-3.2*dt);
    run.angle=wrap(run.angle+run.spin*dt);
    if(run.y>=ground.height-radius && run.vy>ground.slope*run.track.speed){
-     if(Math.abs(wrap(run.angle-Math.atan(ground.slope)))>.82){
+     if(Math.abs(wrap(run.angle-Math.atan(ground.slope)))>.74){
        run.result='crash';
      }else{
        run.air=false;
@@ -52,6 +83,7 @@ export function step(run,lean,dt){
  for(const x of run.track.tokens){
    if(Math.abs(run.x-x)<23 && Math.abs(run.y-(terrain(run.track,x).height-64))<65)run.marks.add(x);
  }
+ if(!run.result && !run.air && run.track.checkpoints[run.stage+1]?.start<=run.x)run.stage++;
  if(!run.result && run.x>=run.track.ground.at(-1)[0]-60)run.result='finish';
 }
 
@@ -104,12 +136,15 @@ function mount(){
  const get=id=>document.getElementById(id);
  const canvas=get('course'),ctx=canvas.getContext('2d');
  const picker=get('track'), overlay=get('overlay'), status=get('status'), start=get('restart');
- const back=get('back'),forward=get('forward');
+ const back=get('back'),forward=get('forward'), fullRestart=get('full-restart');
+ const stageLabel=get('stage'), distance=get('distance'),timeLabel=get('time'), tokenLabel=get('tokens');
  const portrait=new Image();
  portrait.src='./allrad-jens.png';
+ const scenery=new Image();
+ scenery.src='./allrad-wald.png';
  const keys=new Set(), pointers=new Map();
  const format=new Intl.NumberFormat('de-DE',{minimumFractionDigits:2,maximumFractionDigits:2});
- const bestKey=()=> 'allrad-jenz-best-'+picker.value;
+ const bestKey=()=> 'allrad-jenz-tour-best-'+picker.value;
  let run,active=false,lastFrame=0,lag=0,previousScore='';
  for(const [index,track] of tracks.entries())picker.add(new Option(track.name,index));
  const best=()=>{
@@ -119,7 +154,9 @@ function mount(){
    run=newRun(tracks[Number(picker.value)]);
    active=play;
    lag=0;
+   previousScore='';
    overlay.hidden=play;
+   fullRestart.hidden=true;
    if(!play){status.textContent='Bereit zum Abheben?';start.textContent='Losfahren';}
    const time=best();
    get('record').textContent=time?'Bestzeit '+format.format(time)+' s':'';
@@ -130,6 +167,8 @@ function mount(){
    start.textContent='Noch einmal';
    if(run.result==='crash'){
      status.textContent='Der Mantel hat gebremst.';
+     start.textContent=run.stage?'Ab Kontrollpunkt (+3 s)':'Noch einmal';
+     fullRestart.hidden=!run.stage;
    }else{
      const old=best();
      const record=old===null||run.time<old;
@@ -151,11 +190,19 @@ function mount(){
    const scale=Math.min(height/410,width/560);
    const lookAhead=width/scale*.24;
    const left=Math.max(0,run.x-lookAhead);
+   if(scenery.naturalWidth){
+     const zoom=Math.max(width/scenery.naturalWidth,height/scenery.naturalHeight)*1.12;
+     const sceneWidth=scenery.naturalWidth*zoom,sceneHeight=scenery.naturalHeight*zoom;
+     const ratio=run.x/run.track.ground.at(-1)[0];
+     ctx.drawImage(scenery,(width-sceneWidth)*ratio,(height-sceneHeight)*.55,sceneWidth,sceneHeight);
+   }else{
    const sky=ctx.createLinearGradient(0,0,0,height);
    sky.addColorStop(0,'#2d2736');sky.addColorStop(1,'#ae6944');
    ctx.fillStyle=sky;ctx.fillRect(0,0,width,height);
+   }
    ctx.translate(0,height-410*scale);ctx.scale(scale,scale);
    const visible=width/scale;
+   if(!scenery.naturalWidth){
    ctx.fillStyle='#e7ae6e';ctx.beginPath();ctx.arc(visible*.81,85,32,0,Math.PI*2);ctx.fill();
    for(const [depth,color,amplitude] of [[.16,'#61404b',42],[.32,'#41313d',62]]){
      ctx.beginPath();ctx.moveTo(0,410);
@@ -164,6 +211,7 @@ function mount(){
        ctx.lineTo(x,215+Math.sin(location/95)*amplitude+Math.sin(location/39)*13);
      }
      ctx.lineTo(visible,410);ctx.fillStyle=color;ctx.fill();
+   }
    }
    ctx.fillStyle='#2e292f';
    const drift=left*.53;
@@ -182,7 +230,17 @@ function mount(){
    const edge=[[left,terrain(run.track,left).height],...stones,[right,terrain(run.track,right).height]];
    ctx.beginPath();
    edge.forEach(([x,y],i)=>i?ctx.lineTo(x,y):ctx.moveTo(x,y));
-   ctx.lineTo(right,410);ctx.lineTo(left,410);ctx.closePath();ctx.fillStyle='#402a25';ctx.fill();
+   const soil=ctx.createLinearGradient(0,165,0,410);
+   soil.addColorStop(0,'#61402f');soil.addColorStop(1,'#211819');
+   ctx.lineTo(right,410);ctx.lineTo(left,410);ctx.closePath();ctx.fillStyle=soil;ctx.fill();
+   ctx.save();ctx.clip();
+   for(let x=Math.floor(left/18)*18;x<right;x+=18){
+     const seed=Math.sin(x*1.73);
+     const y=terrain(run.track,x).height+10+Math.abs(seed)*94;
+     ctx.fillStyle=seed>0?'#ab806734':'#17121270';
+     ctx.fillRect(x,y,5+Math.abs(seed)*12,2+Math.abs(seed)*3);
+   }
+   ctx.restore();
    ctx.beginPath();
    edge.forEach(([x,y],i)=>i?ctx.lineTo(x,y):ctx.moveTo(x,y));
    ctx.lineWidth=5;ctx.strokeStyle='#e7ac72';ctx.stroke();
@@ -191,6 +249,13 @@ function mount(){
      const y=terrain(run.track,x).height-64;
      ctx.beginPath();ctx.arc(x,y,10,0,Math.PI*2);ctx.fillStyle='#ffd38c';ctx.fill();
      ctx.beginPath();ctx.arc(x,y,6,0,Math.PI*2);ctx.strokeStyle='#9e6637';ctx.lineWidth=2;ctx.stroke();
+   }
+   for(const [index,point] of run.track.checkpoints.entries()){
+     if(index===0||point.start<left-10||point.start>right)continue;
+     const x=point.start,y=terrain(run.track,x).height;
+     ctx.fillStyle='#62584b';ctx.fillRect(x,y-66,4,66);
+     ctx.fillStyle=index<=run.stage?'#f8d48a':'#5f7777';
+     ctx.beginPath();ctx.moveTo(x+4,y-66);ctx.lineTo(x+27,y-57);ctx.lineTo(x+4,y-49);ctx.fill();
    }
    const end=run.track.ground.at(-1)[0]-60,y=terrain(run.track,end).height;
    ctx.fillStyle='#f6e8d0';ctx.fillRect(end,y-96,4,96);
@@ -214,8 +279,10 @@ function mount(){
    }
    const score=format.format(run.time)+' s';
    if(previousScore!==score){
-     get('time').textContent=score;
-     get('tokens').textContent=run.marks.size+'/'+run.track.tokens.length+' Pfandmarken';
+     timeLabel.textContent=score;
+     tokenLabel.textContent=run.marks.size+'/'+run.track.tokens.length+' Pfandmarken';
+     stageLabel.textContent=(run.stage+1)+'/'+run.track.checkpoints.length+' · '+run.track.checkpoints[run.stage].label;
+     distance.value=Math.min(100,run.x/(run.track.ground.at(-1)[0]-60)*100);
      previousScore=score;
    }
    paint();lastFrame=now;requestAnimationFrame(render);
@@ -239,7 +306,12 @@ function mount(){
    if(event.key==='ArrowLeft'||event.key==='ArrowRight')keys.delete(event.key==='ArrowLeft'?-1:1);
  });
  window.addEventListener('blur',()=>{keys.clear();pointers.clear();});
- start.addEventListener('click',()=>reset(true));
+ start.addEventListener('click',()=>{
+   if(run.result==='crash'&&run.stage){
+     resumeRun(run);lag=0;active=true;overlay.hidden=true;
+   }else reset(true);
+ });
+ fullRestart.addEventListener('click',()=>reset(true));
  picker.addEventListener('change',()=>reset(false));
  reset(false);
  requestAnimationFrame(render);
