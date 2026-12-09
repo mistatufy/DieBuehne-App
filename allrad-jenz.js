@@ -16,7 +16,7 @@ export function terrain(track,x){
  return {height:y0+(x-x0)*slope,slope};
 }
 export function newRun(track){
- return {track,x:45,y:terrain(track,45).height-radius,vy:0,angle:0,spin:0,air:false,
+ return {track,x:84,y:terrain(track,84).height-radius,vy:0,angle:0,spin:0,air:false,
    time:0,marks:new Set(),result:null};
 }
 export function step(run,lean,dt){
@@ -55,10 +55,17 @@ export function step(run,lean,dt){
  if(!run.result && run.x>=run.track.ground.at(-1)[0]-60)run.result='finish';
 }
 
-function drawJenz(ctx,run){
+function drawJens(ctx,run,portrait){
  ctx.save();
  ctx.translate(run.x,run.y);
  ctx.rotate(run.angle);
+ if(portrait.naturalWidth){
+   const width=146;
+   const height=width*portrait.naturalHeight/portrait.naturalWidth;
+   ctx.drawImage(portrait,-width*.553,radius-height,width,height);
+   ctx.restore();
+   return;
+ }
  ctx.lineCap='round';
  ctx.lineJoin='round';
  const line=(color,width,...points)=>{
@@ -73,20 +80,22 @@ function drawJenz(ctx,run){
    disk('#b68854',x,13,5);
    line('#e9c38b',1,[x-4,9],[x+4,17]);
  }
- line('#e4aa59',5,[-23,13],[-12,-11],[13,-11],[29,13]);
- line('#ffe0a6',5,[29,9],[17,-26],[4,-25]);
+ line('#222126',5,[-23,13],[-12,-11],[13,-11],[29,13]);
+ line('#45444a',5,[29,9],[17,-26],[4,-25]);
  line('#3c2722',8,[-22,-8],[-1,-8]);
  line('#251c1c',9,[-20,-21],[-15,-6],[2,4]);
  line('#0e1014',7,[2,4],[12,4]);
- ctx.fillStyle='#774837';
+ ctx.fillStyle='#211e24';
  ctx.beginPath();ctx.moveTo(-26,-42);ctx.lineTo(-7,-41);ctx.lineTo(-1,-18);
  ctx.lineTo(-29,-10);ctx.lineTo(-40,-17);ctx.closePath();ctx.fill();
- line('#986247',8,[-13,-37],[-2,-25],[9,-25]);
+ line('#343036',8,[-13,-37],[-2,-25],[9,-25]);
  disk('#edb88c',10,-25,4);
  disk('#d7a47f',-13,-51,10);
- line('#ded1bf',4,[-15,-46],[-5,-46]);
- line('#ceb18d',4,[-30,-57],[1,-57]);
- line('#bea17d',8,[-23,-61],[-7,-61]);
+ line('#18161b',6,[-22,-54],[-17,-61],[-7,-59]);
+ disk('#fff4de',-7,-53,3);
+ disk('#2b251e',-5,-53,1.3);
+ line('#84421e',5,[19,-10],[19,-22]);
+ line('#ffe6af',3,[19,-15],[19,-13]);
  line('#dcac6e',2,[-19,-39],[-17,-19]);
  ctx.restore();
 }
@@ -96,6 +105,8 @@ function mount(){
  const canvas=get('course'),ctx=canvas.getContext('2d');
  const picker=get('track'), overlay=get('overlay'), status=get('status'), start=get('restart');
  const back=get('back'),forward=get('forward');
+ const portrait=new Image();
+ portrait.src='./allrad-jens.png';
  const keys=new Set(), pointers=new Map();
  const format=new Intl.NumberFormat('de-DE',{minimumFractionDigits:2,maximumFractionDigits:2});
  const bestKey=()=> 'allrad-jenz-best-'+picker.value;
@@ -154,6 +165,17 @@ function mount(){
      }
      ctx.lineTo(visible,410);ctx.fillStyle=color;ctx.fill();
    }
+   ctx.fillStyle='#2e292f';
+   const drift=left*.53;
+   for(let index=Math.floor(drift/33);index*33-drift<visible+30;index++){
+     const location=index*33;
+     const x=location-drift;
+     const base=274+Math.sin(location/95)*37;
+     const size=19+Math.sin(index*17)*11;
+     ctx.beginPath();ctx.moveTo(x,base-size);
+     ctx.lineTo(x-size*.32,base+8);ctx.lineTo(x+size*.32,base+8);
+     ctx.fill();
+   }
    ctx.translate(-left,0);
    const right=left+visible;
    const stones=run.track.ground.filter(([x])=>x>left && x<right);
@@ -176,7 +198,7 @@ function mount(){
      ctx.fillStyle=(row+col)%2?'#24202a':'#f6e8d0';
      ctx.fillRect(end+4+col*8,y-96+row*8,8,8);
    }
-   drawJenz(ctx,run);
+   drawJens(ctx,run,portrait);
  }
  function render(now){
    const pressed=dir=>keys.has(dir)||[...pointers.values()].includes(dir);
