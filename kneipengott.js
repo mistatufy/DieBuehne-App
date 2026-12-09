@@ -8,6 +8,7 @@ const credits=amount=>creditFormat.format(amount/100)+' Credits';
 const tabs={aktionen:'Geschichte',aufgaben:'Aufgaben',ausstattung:'Ausrüstung',rangliste:'Rangliste',logbuch:'Logbuch'};
 const ranks=['Theken-Nobody','Brezenpraktikant','Stammtischflüsterer','Dorflegende','Kneipengott'];
 const artSlots=['portrait','deckel','schurz','hut','kelle','haumich','diamant','hose','rolla'];
+const bossSlots=['diamant','rolla'];
 let view='aktionen', data, db, busy=false, latestStory, retry, selectedChoice;
 
 function el(tag,text='',className=''){
@@ -16,11 +17,12 @@ function el(tag,text='',className=''){
  if(className)e.className=className;
  return e;
 }
-function illustration(id){
- const slot=artSlots.indexOf(id);
+function illustration(id, boss=false){
+ const slot=(boss?bossSlots:artSlots).indexOf(id);
  if(slot<0)return null;
- const art=el('span','','rpg-art');
- art.style.backgroundPosition=`${slot%3*50}% ${Math.floor(slot/3)*50}%`;
+ const art=el('span','',boss?'rpg-art rpg-boss-art':'rpg-art');
+ art.style.backgroundPosition=boss?`${slot*100}% 0`:
+   `${slot%3*50}% ${Math.floor(slot/3)*50}%`;
  art.setAttribute('aria-hidden','true');
  return art;
 }
@@ -129,7 +131,12 @@ function bossFight(fight){
    guard:'Der Boss geht in Deckung. Ein Trick kann seine Deckung brechen.',
    feint:'Der Boss täuscht an. Ein direkter Treffer verursacht 4 Schaden.'
  };
- arena.append(el('h2',fight.label),health,el('h3','Runde '+fight.round),el('p',warning[fight.intent]));
+ const boss=data.scene.choices.find(choice=>choice.boss)?.boss;
+ const heading=el('div','','rpg-identity');
+ const portrait=illustration(boss?.loot,true);
+ if(portrait)heading.append(portrait);
+ heading.append(el('h2',fight.label));
+ arena.append(heading,health,el('h3','Runde '+fight.round),el('p',warning[fight.intent]));
  if(fight.result){
    const r=fight.result;
    const result=el('p','Letzte Probe · '+r.die+' + '+r.bonus+' gegen '+r.target+' · '+(r.success?'Gelungen':'Misslungen'));
@@ -182,6 +189,8 @@ function actions(p){
  const selected=selectedChoice?.scene===scene.title && scene.choices.find(choice=>choice.id===selectedChoice.id);
  if(selected){
    const dicebox=el('section','','rpg-dicebox');
+   const portrait=illustration(selected.boss?.loot,true);
+   if(portrait)dicebox.append(portrait);
    dicebox.append(el('h3',selected.label),
      el('p',selected.boss?selected.energy+' Energie für den gesamten Kampf.':
        'Ziel '+selected.target+' · '+selected.energy+' Energie für den Versuch.'),

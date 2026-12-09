@@ -116,6 +116,11 @@
   border-radius:.6rem;
   background:#160e0a url("./kneipengott-art.png") 0 0 / 300% 300% no-repeat;
 }
+.rpg-boss-art {
+  width:clamp(5rem,25vw,10rem);
+  background-image:url("./kneipengott-boss-art.png");
+  background-size:200% 200%;
+}
 .rpg-identity,.rpg-item-info {
   display:flex;
   align-items:center;
