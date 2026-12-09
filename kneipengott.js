@@ -7,7 +7,7 @@ const creditFormat=new Intl.NumberFormat('de-DE',{maximumFractionDigits:2});
 const credits=amount=>creditFormat.format(amount/100)+' Credits';
 const tabs={aktionen:'Geschichte',aufgaben:'Aufgaben',ausstattung:'Ausrüstung',rangliste:'Rangliste',logbuch:'Logbuch'};
 const ranks=['Theken-Nobody','Brezenpraktikant','Stammtischflüsterer','Dorflegende','Kneipengott'];
-let view='aktionen', data, db, busy=false, latestStory, retry;
+let view='aktionen', data, db, busy=false, latestStory, retry, selectedChoice;
 
 function el(tag,text='',className=''){
  const e=document.createElement(tag);
@@ -45,7 +45,7 @@ function message(error){
 async function request(command='state',value=''){
  if(busy)return;
  busy=true;
- const mutating=['act','buy','equip'].includes(command);
+ const mutating=['act','buy','equip','sell'].includes(command);
  const nonce=mutating && retry?.command===command && retry.value===value?retry.nonce:mutating?crypto.randomUUID():null;
  const focused=document.activeElement;
  if(focused instanceof HTMLButtonElement)focused.disabled=true;
@@ -55,6 +55,7 @@ async function request(command='state',value=''){
    const result=response.data;
    retry=null;
    if(command==='act'){
+     selectedChoice=null;
      latestStory=result.message || result.player.journal[0];
    }
    status.textContent=command==='act'?'':result.message || '';
@@ -81,7 +82,7 @@ function stats(p){
  const capacity=Math.min(60,30+(level-1)*2);
  const dl=el('dl','','rpg-stats');
  for(const [name,value] of [
-   ['Level',level],['XP',p.xp],['Energie',p.energy+' / '+capacity],['Guthaben',credits(p.cash)],
+   ['Level',level],['XP',p.xp],['Energie',p.energy+' / '+capacity],['Guthaben',credits(p.cash)],['Stufenbonus','+'+Math.min(7,Math.floor((level-1)/2))],
    ['Glück',p.luck],['Charisma',p.charisma],['Ansehen',p.respect]
  ]){
    const item=el('div');
@@ -93,7 +94,7 @@ function stats(p){
  bar.max=100;
  bar.value=p.xp%100;
  bar.setAttribute('aria-label','Fortschritt zum nächsten Level');
- content.append(el('h2',rank),el('p','Zum nächsten Level'),bar,dl,el('p','+1 Energie alle 3 Minuten.'));
+ content.append(el('h2',rank),el('p','Zum nächsten Level'),bar,dl,el('p','+1 Energie alle 3 Minuten. Alle zwei Stufen steigt dein W20-Bonus bis +7. Bosskämpfe werden ab Stufe 3 und 7 freigeschaltet.'));
  return content;
 }
 function actions(p){
@@ -114,15 +115,30 @@ function actions(p){
  area.append(el('h2',scene.title),el('p',scene.story));
  const choices=el('div','','rpg-grid');
  let available=0;
- for(const {id,label,energy,target} of scene.choices){
+ for(const {id,label,energy,target,boss} of scene.choices){
    if(id==='quest' && p.quest)continue;
-   const disabled=p.energy<energy;
+   const locked=boss && Math.floor(p.xp/100)+1<boss.level;
+   const disabled=Boolean(locked || p.energy<energy);
    if(!disabled)available++;
-   const option=button('',()=>request('act',id),disabled);
-   option.append(el('strong',label),el('small',energy+' Energie · Ziel '+target));
+   const option=button('',()=>{
+     selectedChoice={scene:scene.title,id};
+     render();
+     root.querySelector('.rpg-dicebox button')?.focus();
+   },disabled);
+   option.append(el('strong',label),el('small',energy+' Energie · Ziel '+target+
+     (boss?' · Stufe '+boss.level:'')+(locked?' erforderlich':'')));
    choices.append(option);
  }
  area.append(choices);
+ const selected=selectedChoice?.scene===scene.title && scene.choices.find(choice=>choice.id===selectedChoice.id);
+ if(selected){
+   const dicebox=el('section','','rpg-dicebox');
+   dicebox.append(el('h3',selected.label),
+     el('p','Ziel '+selected.target+' · '+selected.energy+' Energie für den Versuch.'),
+     button('W20 würfeln',()=>request('act',selected.id),p.energy<selected.energy),
+     button('Andere Entscheidung',()=>{selectedChoice=null;render();}));
+   area.append(dicebox);
+ }
  if(!available)area.append(el('p','Verschnaufpause. Alle drei Minuten kommt ein Energiepunkt zurück.'));
  return area;
 }
@@ -152,6 +168,17 @@ function equipment(p){
      card.append(el('h4',g.title),el('p',g.rarity+' · Schutz +'+g.defense+' · Glück +'+g.luck+' · Charisma +'+g.charisma));
      card.append(own?button(equipped?'Ablegen':'Anlegen',()=>request('equip',equipped?'':g.id)):
        button('Kaufen · '+credits(g.price),()=>request('buy',g.id),p.cash<g.price));
+     if(own){
+       const amount=g.price===null?1600:Math.floor(g.price*35/100);
+       card.append(button('Verkaufen · '+credits(amount),()=>{
+         const confirm=button('Verkauf bestätigen',()=>request('sell',g.id));
+         const cancel=button('Abbrechen',render);
+         const confirmation=el('div','','rpg-grid');
+         confirmation.append(confirm,cancel);
+         card.lastElementChild.replaceWith(confirmation);
+         confirm.focus();
+       }));
+     }
      area.append(card);
    }
  }
@@ -218,3 +245,4 @@ try{
 }catch{
  root.replaceChildren(el('p','Das Spiel konnte nicht geladen werden.'),button('Neu laden',()=>location.reload()));
 }
+
