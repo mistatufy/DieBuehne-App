@@ -111,7 +111,7 @@ function stats(p){
  const progress=el('div');
  progress.append(el('h2',rank),el('p','Zum nächsten Level'),bar);
  identity.append(illustration('portrait'),progress);
- content.append(identity,dl,el('p','+1 Energie alle 3 Minuten. Alle zwei Stufen steigt dein W20-Bonus bis +7. Bosskämpfe werden ab Stufe 3 und 7 freigeschaltet.'));
+ content.append(identity,dl,el('p','+1 Energie alle 3 Minuten. Alle zwei Stufen steigt dein W20-Bonus bis +7. Bosskämpfe werden ab Stufe 3, 7, 10 und 14 freigeschaltet.'));
  return content;
 }
 function bossFight(fight){
@@ -313,4 +313,5 @@ try{
 }catch{
  root.replaceChildren(el('p','Das Spiel konnte nicht geladen werden.'),button('Neu laden',()=>location.reload()));
 }
+
 
